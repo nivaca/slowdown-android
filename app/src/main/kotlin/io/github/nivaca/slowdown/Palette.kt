@@ -26,5 +26,8 @@ class Palette(context: Context) {
     val cursor = if (dark) Color.rgb(0xff, 0x5a, 0x3c) else Color.rgb(0xd6, 0x2d, 0x0f)
     val mark = if (dark) Color.rgb(0xf2, 0xb1, 0x34) else Color.rgb(0xb8, 0x73, 0x0a)
     val select = if (dark) Color.rgb(0x4c, 0xc3, 0x8a) else Color.rgb(0x1f, 0x8a, 0x5b)
+    val noteText = if (dark) Color.rgb(0x10, 0x24, 0x1a) else Color.WHITE  // (sobre el color de la selección)
+    val pitch = if (dark) Color.rgb(0xe5, 0x8f, 0xc4) else Color.rgb(0xa1, 0x40, 0x7a)  // la curva de la altura
+    val pitchText = if (dark) Color.rgb(0x2a, 0x0d, 0x1f) else Color.WHITE
     val warning = Color.rgb(200, 30, 30)  // lo que pasa de lo normal (el volumen reforzado)
 }

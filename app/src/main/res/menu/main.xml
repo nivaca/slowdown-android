@@ -19,6 +19,20 @@
             <item android:id="@+id/hear_equalizer" android:title="@string/equalizer_menu" />
         </menu>
     </item>
+    <!-- Las notas, como el menú Notas de py-slowdown; las afinaciones se ponen en MainActivity -->
+    <item android:id="@+id/notes_menu" android:title="@string/notes">
+        <menu>
+            <item android:id="@+id/find_note_item" android:title="@string/find_note" />
+            <item android:id="@+id/track_pitch_item" android:title="@string/track_pitch" />
+            <item android:id="@+id/clear_pitch" android:title="@string/clear_pitch" />
+            <item android:id="@+id/tone_item" android:checkable="true" android:title="@string/reference_tone" />
+            <item android:id="@+id/tone_found" android:title="@string/tone_on_found" />
+            <item android:id="@+id/tunings" android:title="@string/tuning">
+                <menu />
+            </item>
+            <item android:id="@+id/notes_panel_item" android:title="@string/notes_panel" />
+        </menu>
+    </item>
     <item android:id="@+id/reset_sound" android:title="@string/reset_sound" />
     <item android:id="@+id/select_all" android:title="@string/select_all" />
     <item android:id="@+id/zoom_selection" android:title="@string/zoom_selection" />

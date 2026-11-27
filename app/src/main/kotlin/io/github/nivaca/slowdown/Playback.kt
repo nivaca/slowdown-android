@@ -19,6 +19,8 @@ object Playback {
     var source: Source? = null
     var session = Session()
     var loaded = false
+    var tone = ToneSettings()  // el tono de referencia (el motor lo toca aunque la ventana se cierre)
+    var toneRead = false  // (si ya se leyó de los ajustes)
 
     fun prefs(context: Context) = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 

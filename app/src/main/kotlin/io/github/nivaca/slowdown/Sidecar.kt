@@ -3,8 +3,9 @@
  * Cómo se tocó cada archivo, en un archivo .slx, el mismo de py-slowdown.
  *
  * El .slx es un XML con la posición, la velocidad, la altura, la manera de oír,
- * el ecualizador, la selección, la cuenta previa, los marcadores y los bucles de un archivo de
- * audio. En el teléfono se guardan en una carpeta de la aplicación, con los
+ * el ecualizador, la selección, la cuenta previa, los marcadores, los bucles y la altura
+ * seguida (Notas > Seguir la altura: el trozo, los pares tiempo y hertz de su
+ * curva, solo donde se halló altura, y sus notas) de un archivo de audio. En el teléfono se guardan en una carpeta de la aplicación, con los
  * nombres que les da py-slowdown (canción.slx, canción.mp3.slx o
  * canción.mp3.LETRAS.slx): uno escrito aquí se puede abrir en el ordenador, y al
  * revés. En lugar de la ruta del archivo, <file path> lleva su dirección de
@@ -45,6 +46,7 @@ data class Session(
     var countIn: CountIn? = null,
     val bookmarks: MutableList<Bookmark> = mutableListOf(),
     val loops: MutableList<Loop> = mutableListOf(),
+    var pitchTrack: PitchTrack? = null,  // la altura seguida en un trozo
 )
 
 /** The audio file a .slx is of: its address (or path), its name and its size in bytes (-1 if unknown). */
@@ -177,7 +179,26 @@ object Sidecar {
             val end = number(loop, "end", -1.0)
             if (start in 0.0..<end) session.loops.add(Loop(start, end, loop.textContent.trim()))
         }
+        session.pitchTrack = readPitch(child(root, "pitch"))
         return session
+    }
+
+    // La altura guardada, o null si no la hay (o no se entiende)
+    private fun readPitch(element: Element?): PitchTrack? {
+        element ?: return null
+        val start = number(element, "start", -1.0)
+        val end = number(element, "end", -1.0)
+        if (start !in 0.0..<end) return null
+        val values = (child(element, "curve")?.textContent ?: "").trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+            .map { it.toDoubleOrNull() ?: return null }
+        val pairs = values.size / 2
+        val notes = children(element, "note").mapNotNull {
+            val a = number(it, "start", -1.0)
+            val b = number(it, "end", -1.0)
+            val hz = number(it, "hz", 0.0)
+            if (a >= 0 && a <= b && hz > 0) PitchNote(a, b, hz) else null
+        }
+        return PitchTrack(start, end, DoubleArray(pairs) { values[2 * it] }, DoubleArray(pairs) { values[2 * it + 1] }, notes)
     }
 
     // Como repr(round(x, 3)) en Python: 1.0, 0.75, 83.25
@@ -245,6 +266,18 @@ object Sidecar {
                 if (loop.label.isEmpty()) w.append(" />\n") else w.append(">${escape(loop.label, false)}</loop>\n")
             }
             w.append("  </loops>\n")
+        }
+        session.pitchTrack?.let { track ->
+            // (como py-slowdown: los pares tiempo y hertz, solo donde se halló altura, y las notas)
+            w.append("  <pitch start=\"${text(track.start)}\" end=\"${text(track.end)}\">\n")
+            val curve = track.times.indices.filter { track.hz[it] > 0 }
+                .joinToString(" ") { "%.3f %.3f".format(java.util.Locale.ROOT, track.times[it], track.hz[it]) }
+            w.append("    <curve>$curve</curve>\n")
+            for (note in track.notes) {
+                w.append("    <note start=\"${text(note.start)}\" end=\"${text(note.end)}\" " +
+                    "hz=\"${"%.4f".format(java.util.Locale.ROOT, note.hz)}\" />\n")
+            }
+            w.append("  </pitch>\n")
         }
         w.append("</py-slowdown>\n")
         return w.toString()

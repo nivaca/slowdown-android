@@ -175,7 +175,132 @@
             <TextView android:id="@+id/tab_bookmarks" style="@style/Tab" android:text="@string/bookmarks" />
             <TextView android:id="@+id/tab_loops" style="@style/Tab" android:text="@string/loops" />
             <TextView android:id="@+id/tab_sound" style="@style/Tab" android:text="@string/sound" />
+            <TextView android:id="@+id/tab_notes" style="@style/Tab" android:text="@string/notes" />
         </LinearLayout>
+
+        <!-- El panel Notas, como el de py-slowdown: la nota de la selección, con su espectro, y el tono de
+             referencia, con su nota, sus cents, su volumen, un acorde, su sonido y la afinación -->
+        <ScrollView
+            android:id="@+id/notes_panel"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="4dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/note_of_selection"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/note_found"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="—"
+                    android:textColor="?android:attr/textColorPrimary"
+                    android:textIsSelectable="true"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/note_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/find_hint"
+                    android:textAppearance="?android:attr/textAppearanceSmall" />
+
+                <io.github.nivaca.slowdown.SpectrumView
+                    android:id="@+id/spectrum"
+                    android:layout_width="match_parent"
+                    android:layout_height="110dp"
+                    android:layout_marginTop="4dp"
+                    android:contentDescription="@string/spectrum_hint" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="4dp">
+
+                    <Button android:id="@+id/find_note" style="@style/SmallButton" android:text="@string/find" />
+                    <Button android:id="@+id/hear_note" style="@style/SmallButton" android:text="@string/hear_it" />
+                    <Button android:id="@+id/track_pitch" style="@style/SmallButton" android:text="@string/track_pitch" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="8dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/reference_tone"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textStyle="bold" />
+                    <CheckBox android:id="@+id/tone_on" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/tone_on" android:textSize="13sp" />
+                    <Button android:id="@+id/tone_down" style="@style/SmallButton" android:text="♭"
+                        android:contentDescription="@string/tone_lower" />
+                    <Button android:id="@+id/tone_up" style="@style/SmallButton" android:text="♯"
+                        android:contentDescription="@string/tone_higher" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tone_knobs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingTop="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/KnobLabel" android:layout_width="96dp" android:text="@string/chord" />
+                    <Spinner android:id="@+id/tone_chord" android:layout_width="0dp" android:layout_height="44dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/KnobLabel" android:layout_width="96dp" android:text="@string/tone_sound" />
+                    <Spinner android:id="@+id/tone_timbre" android:layout_width="0dp" android:layout_height="44dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/KnobLabel" android:layout_width="96dp" android:text="@string/tuning_label" />
+                    <Spinner android:id="@+id/tuning" android:layout_width="0dp" android:layout_height="44dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
         <!-- El panel Sonido, en lugar de la tabla: los canales y el filtro (como el menú Oír) y el ecualizador -->
         <ScrollView

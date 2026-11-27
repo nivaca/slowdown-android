@@ -98,7 +98,7 @@ What it does
   that each one is beside its recording and travels with it to the
   computer and back.
 - A keyboard or a foot pedal that sends keys works with the keys of
-  py-slowdown (Space, Shift+Space, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, Ctrl+Shift+N…), and
+  py-slowdown (Space, Shift+Space, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K, P, R, [ ], Ctrl+Shift+N…), and
   the play button of headphones plays and pauses.
 - Interface in English and in Spanish, as the phone is set.
 - Plays on with the screen off, or with another app in front, with a media
@@ -124,6 +124,15 @@ What it does
   audio): at the speed and pitch chosen, and as it is heard, if asked (the
   channels, the filter, the equalizer and the volume); in WAV or M4A (AAC).
   (py-slowdown also writes FLAC, MP3 and Opus.)
+- The notes of a passage, in the tab Notes (or menu > Notes), as in
+  py-slowdown 2.0: Find the note of the selection (written on it, with its
+  cents, the other notes of a chord and the spectrum with its peaks named);
+  Track the pitch of the selection, drawn as a curve over the waveform with
+  each note named, and kept in the `.slx`; and a reference tone, a note or a
+  chord that sounds with the recording or alone, with its own volume, put on
+  the note found with Hear it. The tuning, A4 from 415 to 446 Hz, is for
+  both. The analysis is that of py-slowdown, which comes from
+  [py-tuner](https://github.com/nivaca/py-tuner).
 
 Building
 --------

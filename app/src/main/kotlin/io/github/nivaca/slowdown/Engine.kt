@@ -70,6 +70,21 @@ object Engine {
     external fun exportCancel()
     external fun exportRelease()
 
+    /** The main note from START to END seconds, and its spectrum (NoteFound.of reads it); null if too short. */
+    external fun findNote(start: Double, end: Double, a4: Double): DoubleArray?
+
+    /** The pitch from START to END seconds (PitchTrack.of reads it), blocking: call it from a thread. Null if
+     * trackCancel stopped it. */
+    external fun trackPitch(start: Double, end: Double): DoubleArray?
+    external fun trackProgress(): Double
+    external fun trackCancel()
+
+    /** The reference tone: CHORD and TIMBRE are indices of Notes.CHORDS and Notes.TIMBRES. */
+    external fun setTone(midi: Int, cents: Int, chord: Int, timbre: Int, volume: Int, a4: Double, on: Boolean)
+
+    fun setTone(tone: ToneSettings) = setTone(tone.midi, tone.cents, Notes.CHORDS.indexOf(tone.chord).coerceAtLeast(0),
+        Notes.TIMBRES.indexOf(tone.timbre).coerceAtLeast(0), tone.volume, tone.a4, tone.on)
+
     // El pulso que suena por 100 más cuántos son, o -1
     external fun counting(): Int
     external fun maxEarlier(rate: Int, bpm: Double): Double

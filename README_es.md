@@ -102,7 +102,7 @@ Qué hace
   para que cada uno quede junto a su grabación y viaje con ella al
   ordenador y de vuelta.
 - Un teclado, o un pedal que mande teclas, funciona con las teclas de
-  py-slowdown (Espacio, Mayús+Espacio, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, Ctrl+Mayús+N…), y
+  py-slowdown (Espacio, Mayús+Espacio, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K, P, R, [ ], Ctrl+Mayús+N…), y
   el botón de los auriculares toca y pausa.
 - Interfaz en inglés y en español, según el idioma del teléfono.
 - Sigue sonando con la pantalla apagada, o con otra aplicación delante, con
@@ -129,6 +129,15 @@ Qué hace
   audio): a la velocidad y la altura elegidas, y como se oye, si se pide
   (los canales, el filtro, el ecualizador y el volumen); en WAV o M4A (AAC).
   (py-slowdown escribe además FLAC, MP3 y Opus.)
+- Las notas de un pasaje, en la pestaña Notas (o menú > Notas), como en
+  py-slowdown 2.0: Buscar la nota de la selección (escrita sobre ella, con
+  sus cents, las otras notas de un acorde y el espectro con sus picos
+  nombrados); Seguir la altura de la selección, dibujada como una curva sobre
+  la forma de onda con el nombre de cada nota, y guardada en el `.slx`; y un
+  tono de referencia, una nota o un acorde que suena con la grabación o solo,
+  con su propio volumen, que Oírla pone en la nota encontrada. La afinación,
+  el La4 de 415 a 446 Hz, sirve para ambos. El análisis es el de
+  py-slowdown, que viene de [py-tuner](https://github.com/nivaca/py-tuner).
 
 Compilación
 -----------

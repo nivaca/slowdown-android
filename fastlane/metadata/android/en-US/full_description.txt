@@ -5,6 +5,7 @@
 <li>The pitch up or down in semitones and cents, to tune a recording to an instrument; the formants can be kept.</li>
 <li>Repeats a selection without a gap (hold a finger on the waveform and drag, or A and B), or the whole file; selections can be kept as loops with a name.</li>
 <li>Bookmarks, with names, drawn on the waveform; they can be exported as text.</li>
+<li>The note of a passage, with its cents and its spectrum; its pitch followed note by note, drawn over the waveform; and a reference tone (a note or a chord) that sounds with the recording or alone.</li>
 <li>The waveform, darker where it has played; a tap goes there, a pinch zooms.</li>
 <li>Knobs for the speed, the pitch and the volume, with a Boost for quiet recordings.</li>
 <li>Reads MP3, FLAC, WAV and AIFF by itself, and AAC, Opus, Ogg and the sound of videos with Android's codecs.</li>

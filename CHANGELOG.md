@@ -5,6 +5,42 @@ All notable changes to Slowdown, the Android version of
 [GitHub](https://github.com/nivaca/slowdown-android) and
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
+## Unreleased
+
+The notes of a passage, as in py-slowdown 1.9 and 2.0: the note of the
+selection, its pitch followed note by note, and a reference tone. The
+analysis is py-slowdown's, which comes from
+[py-tuner](https://github.com/nivaca/py-tuner), a tuner by the same author.
+
+- A new tab **Notes**, and a menu Notes (Find the note, Track the pitch,
+  Clear the pitch curve, Reference tone, Tone on the note found, Tuning).
+- **Find the note**: the main note of the selection (or of the two seconds
+  from the position), with its cents and its frequency, written on the
+  selection and in the tab Notes, with the other notes that stand out (those
+  of a chord) and how it is heard with the pitch moved. It is measured again
+  on its harmonics, to hundredths of a cent. Under it, the spectrum of the
+  selection, with its clearest peaks named and the harmonics of the note
+  found marked.
+- **Track the pitch**: the pitch of the selection (or of the part in view),
+  followed in the background, drawn as a curve over the waveform on a scale
+  of notes, with each note found named and its cents. The same button stops
+  it. The curve and its notes are kept in the `.slx`, in the same `<pitch>`
+  as py-slowdown's, so that one tracked on the phone is seen on the computer,
+  and the other way round.
+- **Reference tone**: a note that sounds with the recording or alone, paused
+  or playing, with its own volume: its note and cents on knobs (♭ and ♯ move
+  it a semitone), a chord on it (the note alone, with its fifth, with its
+  octave, major, minor) and its sound (pure, soft, bright). **Hear it** puts
+  it on the note just found, as it is heard. It stops when Slowdown leaves
+  the screen.
+- **Tuning**: A4 from 415 to 446 Hz, for the names of the notes and for the
+  tone.
+- With a keyboard: K finds the note, P tracks the pitch, R turns the tone on
+  and off, [ and ] move it a semitone.
+- py-slowdown 1.9 also made dragging on the waveform select. On the phone a
+  drag still moves the view, and holding a finger and dragging selects, as
+  before.
+
 ## 1.5 — 2026-11-26
 
 Import .xsc is gone from the menu, and with it the import of the files of

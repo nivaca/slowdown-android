@@ -5,6 +5,7 @@
 <li>La altura, más aguda o más grave, en semitonos y cents, para afinar una grabación con un instrumento; los formantes se pueden conservar.</li>
 <li>Repite una selección sin hueco (mantenga un dedo sobre la onda y arrástrelo, o A y B), o el archivo entero; las selecciones se pueden guardar como bucles con un nombre.</li>
 <li>Marcadores, con nombre, dibujados sobre la onda; se pueden exportar como texto.</li>
+<li>La nota de un pasaje, con sus cents y su espectro; su altura seguida nota a nota, dibujada sobre la onda; y un tono de referencia (una nota o un acorde) que suena con la grabación o solo.</li>
 <li>La onda, más oscura donde ya sonó; un toque lleva allí, pellizcar acerca.</li>
 <li>Perillas para la velocidad, la altura y el volumen, con un Refuerzo para las grabaciones bajas.</li>
 <li>Lee por sí misma MP3, FLAC, WAV y AIFF, y AAC, Opus, Ogg y el sonido de los videos con los códecs de Android.</li>

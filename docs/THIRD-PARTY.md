@@ -51,6 +51,33 @@ decoded by Android's codecs. These belong to the phone's system, not to the
 APK.
 
 
+Where the analysis of the notes comes from
+------------------------------------------
+
+The Notes of Slowdown (Find the note, Track the pitch, the spectrum of the
+selection and the reference tone) are those of py-slowdown 1.9 and 2.0. Their
+code is that of py-slowdown, translated from Python to C++ and Kotlin; its
+pitch detector came to py-slowdown from py-tuner, both by the same author:
+
+| Software | Licence | What Slowdown took from it |
+|---|---|---|
+| [py-slowdown](https://github.com/nivaca/py-slowdown) 2.0.0, by Nicolas Vaughan | GPL-3.0-or-later | Code translated: `notes.py` (the note of a part, by the sum of its harmonics over the averaged spectrum; the reference tone) into `app/src/main/cpp/notes.cpp`, and `pitch.py` (the pitch detector, the tracking of a part, its notes, the spectrum with its clearest peaks named) into `app/src/main/cpp/pitch.cpp`; their tests, into `tests/native/test_notes.cpp` and `test_pitch.cpp`; the drawing of the curve and of the spectrum, and the `<pitch>` element of the `.slx` |
+| [py-tuner](https://github.com/nivaca/py-tuner) (also on [Codeberg](https://codeberg.org/nivaca/py-tuner)), by Nicolas Vaughan | GPL-3.0-or-later | Through py-slowdown, whose `pitch.py` was copied from py-tuner 0.3.0: the period by McLeod's method, the octave chosen from the harmonics, and each harmonic measured exactly to fit the fundamental with the inharmonicity of a string |
+
+py-tuner owes some ideas of that detector to three other tuners, whose
+sources were read, not copied, for py-tuner (no code of them is in py-tuner,
+py-slowdown or Slowdown):
+
+| Software | Licence | The ideas that reached Slowdown through py-tuner |
+|---|---|---|
+| [Strobie](https://github.com/dsego/strobe-tuner) (strobe-tuner), by Davorin Šego | GPL-3.0 | The prominence of a partial over its local background (its harmonic stack), used to choose the octave and to name the peaks of the spectrum; the high-pass under the range; the spectrum with its loudest peaks named |
+| [Entropy Piano Tuner](https://gitlab.com/tp3/Entropy-Piano-Tuner), by Haye Hinrichsen and Christoph Wick | GPL-3.0 | The negative weights of its key recognizer's kernel, where the partials of a wrong octave would fall |
+| [Tuneo](https://github.com/DonBraulio/tuneo), by Braulio Ríos | "MIT No-Competition" (MIT with a restriction on commercial app stores) | Following the note that is sounding (its octave) from one moment to the next |
+
+The FFTs of this analysis are those of Rubber Band (its own FFT, in the
+single-file build listed above).
+
+
 Tools that build and test it
 ----------------------------
 

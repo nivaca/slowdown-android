@@ -2,11 +2,12 @@
 /*
  * La ventana de Slowdown, ordenada como la de py-slowdown: la onda arriba; la
  * reproducción y el tiempo; las perillas de la velocidad, el volumen y la
- * altura; la selección; y el panel de los marcadores, los bucles y el sonido
- * (los canales, el filtro y el ecualizador), con sus tres pestañas.
+ * altura; la selección; y el panel de los marcadores, los bucles, el sonido
+ * (los canales, el filtro y el ecualizador) y las notas (la nota de la
+ * selección, con su espectro, y el tono de referencia), con sus cuatro pestañas.
  *
  * Lo que se hace con cada archivo (la posición, la velocidad, la altura, el
- * volumen, el ecualizador, la selección, los marcadores y los bucles) se guarda en su .slx
+ * volumen, el ecualizador, la selección, los marcadores, los bucles y la altura seguida) se guarda en su .slx
  * (Sidecar.kt) al salir de la ventana, al cerrar el archivo y al cambiar un
  * marcador o un bucle. El último archivo se abre otra vez al volver.
  */
@@ -87,6 +88,20 @@ class MainActivity : Activity(), WaveformView.Listener {
     private lateinit var tabLoops: TextView
     private lateinit var tabSound: TextView
     private lateinit var soundPanel: View
+    private lateinit var tabNotes: TextView
+    private lateinit var notesPanel: View
+    private lateinit var noteFound: TextView
+    private lateinit var noteDetail: TextView
+    private lateinit var spectrum: SpectrumView
+    private lateinit var trackButton: Button
+    private lateinit var hearButton: Button
+    private lateinit var toneOn: CheckBox
+    private lateinit var toneNote: Knob
+    private lateinit var toneCents: Knob
+    private lateinit var toneVolume: Knob
+    private lateinit var toneChord: Spinner
+    private lateinit var toneTimbre: Spinner
+    private lateinit var tuningBox: Spinner
     private lateinit var channelsBox: Spinner
     private lateinit var filterBox: Spinner
     private lateinit var eqOn: CheckBox
@@ -115,6 +130,7 @@ class MainActivity : Activity(), WaveformView.Listener {
     private var skip = 5
     private var showingLoops = false
     private var showingSound = false
+    private var showingNotes = false
     private var tapped: Int? = null  // el tempo marcado (Marcar), hasta que se abre otro archivo
     // Lo leído de un .slx cuya grabación se está eligiendo, y lo que se dirá al abrirla
     private var waiting: Pair<Session, String>? = null
@@ -170,10 +186,18 @@ class MainActivity : Activity(), WaveformView.Listener {
         save()
     }
 
+    // El tono de referencia calla al salir de la ventana (con la pantalla apagada, o con otra aplicación delante,
+    // nadie lo apagaría ni lo vería sonar); al girar la pantalla, no
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations && Playback.tone.on) setTone(Playback.tone.copy(on = false))
+    }
+
     // Al salir de la ventana sigue sonando (el servicio de reproducción la reemplaza); al cerrarla del todo
     // sin que suene, el archivo se cierra
     override fun onDestroy() {
         super.onDestroy()
+        if (tracking) Engine.trackCancel()  // (lo seguido llegaría a esta ventana, que ya no está)
         if (isFinishing && !Engine.playing()) {
             save()
             Engine.nativeClose()
@@ -208,6 +232,8 @@ class MainActivity : Activity(), WaveformView.Listener {
         tabLoops = findViewById(R.id.tab_loops)
         tabSound = findViewById(R.id.tab_sound)
         soundPanel = findViewById(R.id.sound_panel)
+        tabNotes = findViewById(R.id.tab_notes)
+        notesPanel = findViewById(R.id.notes_panel)
         channelsBox = findViewById(R.id.channels)
         filterBox = findViewById(R.id.filter)
         eqOn = findViewById(R.id.eq_on)
@@ -306,7 +332,9 @@ class MainActivity : Activity(), WaveformView.Listener {
         tabBookmarks.setOnClickListener { showTab(loops = false) }
         tabLoops.setOnClickListener { showTab(loops = true) }
         tabSound.setOnClickListener { showSoundTab() }
+        tabNotes.setOnClickListener { showNotesTab() }
         bindSound()
+        bindNotes()
         findViewById<View>(R.id.table_header).setBackgroundColor(palette.ruler)
         findViewById<View>(R.id.table).setBackgroundColor(palette.base)
         list.adapter = table
@@ -586,6 +614,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         if (opening) return
         save()
         Engine.pause()
+        forgetNotes()
         opening = true
         loaded = false
         val described = describe(target)
@@ -638,6 +667,8 @@ class MainActivity : Activity(), WaveformView.Listener {
         waveform.duration = Engine.duration()
         volumeKnob.show(session.volume ?: NORMAL_VOLUME)
         waveform.selection = session.selection
+        waveform.pitchTrack = session.pitchTrack
+        showTone()
         showSelection()
         showRepeat()
         waveform.update(Engine.position())
@@ -677,6 +708,9 @@ class MainActivity : Activity(), WaveformView.Listener {
         volumeKnob.show(session.volume ?: NORMAL_VOLUME)
         applyVolume()
         setSelection(session.selection, save = false)
+        waveform.pitchTrack = session.pitchTrack
+        Engine.setTone(Playback.tone)
+        showTone()
         if (session.position > 0) Engine.seek(session.position)
         waveform.update(session.position)
         chosen = -1
@@ -696,6 +730,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         waveform.bookmarks = emptyList()
         waveform.loops = emptyList()
         waveform.selection = null
+        waveform.pitchTrack = null
         // La pantalla de inicio: las grabaciones de hace poco (gris la que ya no está); sin ellas, la explicación
         waveform.recentsTitle = getString(R.string.recent_recordings)
         waveform.recents = recents().map { it to reachable(Uri.parse(it.uri)) }
@@ -750,6 +785,7 @@ class MainActivity : Activity(), WaveformView.Listener {
     private fun closeFile() {
         save()
         Engine.pause()
+        forgetNotes()
         Playback.forget()
         Engine.nativeClose()
         loaded = false
@@ -954,6 +990,8 @@ class MainActivity : Activity(), WaveformView.Listener {
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
+    private var trackingShown = false  // (el avance del seguimiento de la altura, en lugar del de la lectura)
+
     // Cada cuadro de la pantalla: la posición, el tiempo y el final
     private val ticker = object : Choreographer.FrameCallback {
         private var wasPlaying = false
@@ -972,6 +1010,9 @@ class MainActivity : Activity(), WaveformView.Listener {
                     status.text = if (done) "" else "${(100 * Engine.decoded() / maxOf(1.0, total)).roundToInt()} %"
                     if (done) applyRepeat()  // (el archivo entero se repite cuando está leído hasta su final)
                 }
+                if (tracking) status.text = getString(R.string.tracking, (100 * Engine.trackProgress()).roundToInt())
+                else if (trackingShown && done) status.text = ""
+                trackingShown = tracking
                 if (done && !summarized) summarize()
                 // El pulso de la cuenta previa, grande sobre la onda (antes del primer golpe, nada)
                 val counting = Engine.counting()
@@ -999,6 +1040,10 @@ class MainActivity : Activity(), WaveformView.Listener {
     }
 
     private fun setSelection(selection: Pair<Double, Double>?, save: Boolean = true) {
+        if (selection != session.selection && found != null) {
+            found = null  // (la nota hallada era de la selección de antes)
+            hearButton.isEnabled = false
+        }
         session.selection = selection
         waveform.selection = selection
         applyRepeat()
@@ -1322,23 +1367,342 @@ class MainActivity : Activity(), WaveformView.Listener {
         }
     }
 
+    // --- las notas: la nota de la selección, la altura seguida y el tono de referencia (como en py-slowdown)
+
+    private val noteNames by lazy { getString(R.string.note_names).split(" ") }
+    private var found: NoteFound? = null  // lo hallado en la selección (o desde la posición)
+    private var tracking = false  // se sigue la altura, en un hilo
+    private var trackJob = 0  // (el último: lo de uno detenido no se dibuja)
+    private var finding = false
+    private var showingTone = false  // (mientras los mandos muestran el tono, sin cambiarlo otra vez)
+
+    private fun noteName(midi: Int) = Notes.name(midi, noteNames)
+
+    private fun tuningName(hz: Double) = getString(R.string.tuning_name, number(hz))
+
+    private fun bindNotes() {
+        noteFound = findViewById(R.id.note_found)
+        noteDetail = findViewById(R.id.note_detail)
+        spectrum = findViewById(R.id.spectrum)
+        trackButton = findViewById(R.id.track_pitch)
+        hearButton = findViewById(R.id.hear_note)
+        toneOn = findViewById(R.id.tone_on)
+        toneChord = findViewById(R.id.tone_chord)
+        toneTimbre = findViewById(R.id.tone_timbre)
+        tuningBox = findViewById(R.id.tuning)
+        waveform.noteNames = noteNames
+        if (!Playback.toneRead) {
+            Playback.tone = readTone()
+            Playback.toneRead = true
+        }
+        spectrum.tooltipText = getString(R.string.spectrum_hint)
+        findViewById<Button>(R.id.find_note).apply {
+            tooltipText = getString(R.string.find_button_hint)
+            setOnClickListener { findNote() }
+        }
+        hearButton.tooltipText = getString(R.string.hear_hint)
+        hearButton.setOnClickListener { toneToFound() }
+        trackButton.tooltipText = getString(R.string.track_hint)
+        trackButton.setOnClickListener { trackPitch() }
+        toneOn.tooltipText = getString(R.string.tone_on_hint)
+        toneOn.setOnCheckedChangeListener { _, on -> if (!showingTone) setTone(Playback.tone.copy(on = on)) }
+        findViewById<View>(R.id.tone_down).setOnClickListener { setTone(Playback.tone.copy(midi = Playback.tone.midi - 1)) }
+        findViewById<View>(R.id.tone_up).setOnClickListener { setTone(Playback.tone.copy(midi = Playback.tone.midi + 1)) }
+        for (id in listOf(R.id.tone_down, R.id.tone_up)) findViewById<View>(id).let { it.tooltipText = it.contentDescription }
+        // Las perillas del tono: su nota (un semitono por paso, los Do marcados), sus cents y su volumen
+        toneNote = Knob(this).apply {
+            minimum = Notes.LOWEST_TONE
+            maximum = Notes.HIGHEST_TONE
+            home = ToneSettings().midi
+            ticks = (minimum..maximum).filter { Math.floorMod(it, 12) == 0 }
+            format = { noteName(it) }
+            tooltipText = getString(R.string.tone_note_hint)
+            onChange = { setTone(Playback.tone.copy(midi = it)) }
+            onMenu = { knobMenu(it, TONE_CHOICES) { v -> setTone(Playback.tone.copy(midi = v)) } }
+        }
+        toneCents = Knob(this).apply {
+            minimum = -MAX_CENTS
+            maximum = MAX_CENTS
+            top = 0
+            ticks = (minimum..maximum).filter { it % 10 == 0 }
+            format = signed(" ¢")
+            tooltipText = getString(R.string.tone_cents_hint)
+            onChange = { setTone(Playback.tone.copy(cents = it)) }
+            onMenu = { knobMenu(it, symmetric(CENT_CHOICES)) { v -> setTone(Playback.tone.copy(cents = v)) } }
+        }
+        toneVolume = Knob(this).apply {
+            minimum = 0
+            maximum = 100
+            home = ToneSettings().volume
+            ticks = VOLUME_TICKS
+            format = { "$it%" }
+            tooltipText = getString(R.string.tone_volume_hint)
+            onChange = { setTone(Playback.tone.copy(volume = it)) }
+            onMenu = { knobMenu(it, listOf(10, 25, 50, 75, 100)) { v -> setTone(Playback.tone.copy(volume = v)) } }
+        }
+        val row = findViewById<LinearLayout>(R.id.tone_knobs)
+        for ((knob, name) in listOf(toneNote to R.string.tone_note, toneCents to R.string.tone_cents,
+            toneVolume to R.string.tone_volume)) {
+            row.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                addView(knob)
+                addView(TextView(this@MainActivity).apply {
+                    setText(name)
+                    textSize = 11f
+                    gravity = android.view.Gravity.CENTER
+                })
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        fun spinner(box: Spinner, names: List<String>, chosen: (Int) -> Unit) {
+            box.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, names).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+            box.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    if (!showingTone) chosen(position)
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        }
+        spinner(toneChord, listOf(R.string.chord_note, R.string.chord_fifth, R.string.chord_octave, R.string.chord_major,
+            R.string.chord_minor).map { getString(it) }) { i -> setTone(Playback.tone.copy(chord = Notes.CHORDS[i])) }
+        spinner(toneTimbre, listOf(R.string.timbre_pure, R.string.timbre_soft, R.string.timbre_bright).map { getString(it) }) { i ->
+            setTone(Playback.tone.copy(timbre = Notes.TIMBRES[i]))
+        }
+        spinner(tuningBox, Notes.TUNINGS.map { tuningName(it) }) { i -> setTuning(Notes.TUNINGS[i]) }
+        tuningBox.tooltipText = getString(R.string.tuning_hint)
+        showTone()
+        showFound(null, null)
+    }
+
+    // El tono como quedó (apagado al empezar)
+    private fun readTone(): ToneSettings {
+        val default = ToneSettings()
+        val chord = prefs.getString("tone_chord", default.chord) ?: default.chord
+        val timbre = prefs.getString("tone_timbre", default.timbre) ?: default.timbre
+        val a4 = prefs.getFloat("tone_a4", default.a4.toFloat()).toDouble()
+        return ToneSettings(
+            midi = prefs.getInt("tone_midi", default.midi).coerceIn(Notes.LOWEST_TONE, Notes.HIGHEST_TONE),
+            cents = prefs.getInt("tone_cents", 0).coerceIn(-MAX_CENTS, MAX_CENTS),
+            chord = if (chord in Notes.CHORDS) chord else default.chord,
+            timbre = if (timbre in Notes.TIMBRES) timbre else default.timbre,
+            volume = prefs.getInt("tone_volume", default.volume).coerceIn(0, 100),
+            a4 = Notes.TUNINGS.firstOrNull { abs(it - a4) < 0.01 } ?: default.a4,
+        )
+    }
+
+    /** The reference tone as WANTED: it sounds at once, if on (only with a file open), and the panel and the menu
+     * show it. */
+    private fun setTone(wanted: ToneSettings) {
+        var tone = wanted.copy(midi = wanted.midi.coerceIn(Notes.LOWEST_TONE, Notes.HIGHEST_TONE))
+        if (tone.on && !loaded) tone = tone.copy(on = false)
+        val before = Playback.tone
+        if (tone == before) {
+            showTone()
+            return
+        }
+        Playback.tone = tone
+        Engine.setTone(tone)
+        prefs.edit().putInt("tone_midi", tone.midi).putInt("tone_cents", tone.cents).putString("tone_chord", tone.chord)
+            .putString("tone_timbre", tone.timbre).putInt("tone_volume", tone.volume).putFloat("tone_a4", tone.a4.toFloat())
+            .apply()
+        showTone()
+        if (tone.on && loaded && (tone.midi != before.midi || tone.cents != before.cents || tone.chord != before.chord)) {
+            waveform.flash("${noteName(tone.midi)} ${Notes.centsText(tone.cents.toDouble())}".trimEnd())
+        }
+    }
+
+    private fun showTone() {
+        if (!::toneNote.isInitialized) return
+        val tone = Playback.tone
+        showingTone = true
+        toneOn.isChecked = tone.on
+        toneNote.show(tone.midi)
+        toneCents.show(tone.cents)
+        toneVolume.show(tone.volume)
+        toneChord.setSelection(Notes.CHORDS.indexOf(tone.chord).coerceAtLeast(0), false)
+        toneTimbre.setSelection(Notes.TIMBRES.indexOf(tone.timbre).coerceAtLeast(0), false)
+        tuningBox.setSelection(Notes.TUNINGS.indexOf(tone.a4).coerceAtLeast(0), false)
+        showingTone = false
+        for (view in listOf<View>(toneOn, toneNote, toneCents, toneVolume, toneChord, toneTimbre,
+            findViewById(R.id.find_note), findViewById(R.id.tone_down), findViewById(R.id.tone_up), trackButton)) {
+            view.isEnabled = loaded
+        }
+        hearButton.isEnabled = loaded && found?.found == true
+        trackButton.setText(if (tracking) R.string.stop_tracking else R.string.track_pitch)
+        // La pestaña, del color del resaltado mientras suena el tono
+        if (!showingNotes) tabNotes.setTextColor(if (tone.on) palette.wave else palette.faint)
+        updateMenu()
+    }
+
+    /** The frequency of A4: for the tone and the names of the notes found. */
+    private fun setTuning(a4: Double) {
+        if (a4 == Playback.tone.a4) return
+        setTone(Playback.tone.copy(a4 = a4))
+        waveform.pitchA4 = a4  // (las notas de la curva, con los nombres de esta afinación)
+        if (found != null) findNote()  // (los mismos hertz, con otros nombres y otros cents)
+    }
+
+    private fun where(start: Double, end: Double?) =
+        if (end == null) TimeFormat.long(start) else "${TimeFormat.long(start)} – ${TimeFormat.long(end)}"
+
+    /** Finds the main note of the selection (or of the two seconds from the position), writes it on the selection
+     * and shows it, with its spectrum, in the panel Notes. */
+    private fun findNote() {
+        if (!loaded || finding) return
+        val selection = session.selection
+        val (start, end) = selection ?: (Engine.position() to Engine.position() + 2.0)
+        val a4 = Playback.tone.a4
+        val pitch = session.pitch
+        finding = true
+        if (!showingNotes) showNotesTab()
+        thread(name = "find note") {
+            val result = NoteFound.of(Engine.findNote(start, end, a4))
+            handler.post {
+                finding = false
+                if (!loaded || session.selection != selection) return@post  // (otro archivo, u otra selección)
+                found = result
+                showFound(result, where(start, if (selection != null) end else null), pitch)
+                val text = result?.takeIf { it.found }?.let { Notes.text(it.hz, a4, noteNames) }
+                    ?: getString(R.string.no_clear_note)
+                if (selection != null) waveform.note = text else waveform.flash(text)
+                showTone()
+            }
+        }
+    }
+
+    // Lo hallado en WHERE (un tiempo o dos), con el cambio de altura de la reproducción (PITCH, semitonos); o la
+    // explicación, si aún no se buscó
+    private fun showFound(result: NoteFound?, where: String?, pitch: Double = 0.0) {
+        val a4 = Playback.tone.a4
+        if (result == null || where == null) {
+            noteFound.text = "—"
+            noteDetail.text = if (where == null) getString(R.string.find_hint) else getString(R.string.no_clear_note_at, where)
+            spectrum.clear()
+            return
+        }
+        val peaks = result.peaks.map { (hz, _) ->
+            val (midi, cents) = Notes.nearest(hz, a4)
+            hz to "${noteName(midi)} ${"%+d".format(Math.rint(cents).toInt())}"
+        }
+        spectrum.show(result.freqs, result.levels, peaks, if (result.found) result.hz else 0.0)
+        if (!result.found) {
+            noteFound.text = "—"
+            noteDetail.text = getString(R.string.no_clear_note_at, where)
+            return
+        }
+        noteFound.text = Notes.text(result.hz, a4, noteNames)
+        val lines = mutableListOf("${"%.1f".format(result.hz)} Hz · $where")
+        if (result.others.isNotEmpty()) lines += getString(R.string.also_notes, result.others.joinToString(", ") { noteName(it) })
+        if (abs(pitch) >= 0.005) {
+            lines += getString(R.string.heard_as, Notes.text(result.hz * Math.pow(2.0, pitch / 12), a4, noteNames))
+        }
+        noteDetail.text = lines.joinToString("\n")
+    }
+
+    /** The reference tone on the note found, as it is heard (the pitch of playback moved too), on. */
+    private fun toneToFound() {
+        val result = found?.takeIf { it.found } ?: return
+        val exact = 69 + 12 * kotlin.math.log2(result.hz / Playback.tone.a4) + session.pitch
+        var midi = Math.rint(exact).toInt()
+        while (midi < Notes.LOWEST_TONE) midi += 12
+        while (midi > Notes.HIGHEST_TONE) midi -= 12
+        setTone(Playback.tone.copy(midi = midi, cents = Math.rint((exact - Math.rint(exact)) * 100).toInt(), on = true))
+    }
+
+    /** Tracks the pitch of the selection, or of the part in view, in a thread: its curve and its notes are drawn
+     * over the waveform when it ends, and kept in the .slx. While it runs, the same stops it. */
+    private fun trackPitch() {
+        if (!loaded) return
+        if (tracking) {
+            Engine.trackCancel()
+            tracking = false
+            Toast.makeText(this, R.string.tracking_stopped, Toast.LENGTH_SHORT).show()
+            showTone()
+            return
+        }
+        val (start, end) = session.selection ?: waveform.visibleRange()
+        if (end - start < Notes.MIN_NOTE) return
+        if (!Engine.done() && Engine.decoded() < end * Engine.rate()) {
+            Toast.makeText(this, R.string.still_reading, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val opened = uri
+        val job = ++trackJob
+        tracking = true
+        showTone()
+        thread(name = "track pitch") {
+            val track = PitchTrack.of(Engine.trackPitch(start, end))
+            handler.post {
+                if (!tracking || job != trackJob || uri != opened || !loaded) return@post  // (detenido, u otro archivo)
+                tracking = false
+                showTone()
+                track ?: return@post
+                val place = where(track.start, track.end)
+                if (!track.found) {
+                    Toast.makeText(this, getString(R.string.no_clear_pitch, place), Toast.LENGTH_LONG).show()
+                    return@post
+                }
+                session.pitchTrack = track
+                waveform.pitchA4 = Playback.tone.a4
+                waveform.pitchTrack = track
+                Toast.makeText(this, resources.getQuantityString(R.plurals.notes_at, track.notes.size, track.notes.size, place), Toast.LENGTH_SHORT).show()
+                updateMenu()
+                save()
+            }
+        }
+    }
+
+    /** Notes > Clear the pitch curve: no curve over the waveform (and none in the .slx). */
+    private fun clearPitch() {
+        if (session.pitchTrack == null) return
+        session.pitchTrack = null
+        waveform.pitchTrack = null
+        updateMenu()
+        save()
+    }
+
+    // Al cerrar el archivo (o abrir otro): el tono calla, lo hallado se olvida, el seguimiento se detiene
+    private fun forgetNotes() {
+        if (tracking) Engine.trackCancel()
+        tracking = false
+        found = null
+        if (Playback.tone.on) {
+            Playback.tone = Playback.tone.copy(on = false)
+            Engine.setTone(Playback.tone)
+        }
+        waveform.note = null
+        waveform.pitchTrack = null
+        if (::noteFound.isInitialized) showFound(null, null)
+        showTone()
+    }
+
     // --- el panel de los marcadores y los bucles
 
-    private fun showTab(loops: Boolean, sound: Boolean = false) {
-        showingLoops = loops && !sound
-        showingSound = sound
+    private fun showTab(loops: Boolean, sound: Boolean = false, notes: Boolean = false) {
+        showingLoops = loops && !sound && !notes
+        showingSound = sound && !notes
+        showingNotes = notes
+        val panel = showingSound || notes  // (en lugar de la tabla y sus botones)
         chosen = -1
-        for ((tab, on) in listOf(tabBookmarks to (!loops && !sound), tabLoops to showingLoops, tabSound to sound)) {
+        for ((tab, on) in listOf(tabBookmarks to (!loops && !panel), tabLoops to showingLoops, tabSound to showingSound,
+            tabNotes to notes)) {
             tab.setTextColor(if (on) palette.text else palette.faint)
             tab.setBackgroundColor(if (on) palette.base else Color.TRANSPARENT)
             tab.paint.isFakeBoldText = on
             tab.invalidate()
         }
         // El sonido, en lugar de la tabla y sus botones
-        findViewById<View>(R.id.table).visibility = if (sound) View.GONE else View.VISIBLE
-        findViewById<View>(R.id.panel_buttons).visibility = if (sound) View.GONE else View.VISIBLE
-        soundPanel.visibility = if (sound) View.VISIBLE else View.GONE
-        findViewById<TextView>(R.id.panel_title).setText(if (sound) R.string.sound else R.string.bookmarks_and_loops)
+        findViewById<View>(R.id.table).visibility = if (panel) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.panel_buttons).visibility = if (panel) View.GONE else View.VISIBLE
+        soundPanel.visibility = if (showingSound) View.VISIBLE else View.GONE
+        notesPanel.visibility = if (notes) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.panel_title).setText(when {
+            notes -> R.string.notes
+            showingSound -> R.string.sound
+            else -> R.string.bookmarks_and_loops
+        })
         headerTime.text = getString(R.string.time)
         exportButton.isEnabled = !loops
         table.notifyDataSetChanged()
@@ -1346,6 +1710,8 @@ class MainActivity : Activity(), WaveformView.Listener {
     }
 
     private fun showSoundTab() = showTab(loops = false, sound = true)
+
+    private fun showNotesTab() = showTab(loops = false, notes = true)
 
     private fun choose(position: Int) {
         chosen = position
@@ -1434,7 +1800,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         if (!loaded) return
         val mark = Bookmark(Math.round(seconds * 1000) / 1000.0)
         session.bookmarks.add(mark)
-        if (showingLoops || showingSound) showTab(loops = false)
+        if (showingLoops || showingSound || showingNotes) showTab(loops = false)
         changed()
         chosen = session.bookmarks.indexOf(mark)
         table.notifyDataSetChanged()
@@ -1554,8 +1920,22 @@ class MainActivity : Activity(), WaveformView.Listener {
             Engine.QUALITY_R2 -> R.id.quality_r2
             else -> R.id.quality_high
         }).isChecked = true
-        for (id in listOf(R.id.save, R.id.close, R.id.export_slx, R.id.export_audio, R.id.select_all)) {
+        for (id in listOf(R.id.save, R.id.close, R.id.export_slx, R.id.export_audio, R.id.select_all,
+            R.id.find_note_item, R.id.track_pitch_item, R.id.tone_item)) {
             enable(menu.findItem(id), loaded)
+        }
+        // Las notas: el tono (encendido o no), seguir la altura o dejar de hacerlo, las afinaciones
+        menu.findItem(R.id.tone_item).isChecked = Playback.tone.on
+        menu.findItem(R.id.track_pitch_item).setTitle(if (tracking) R.string.stop_tracking else R.string.track_pitch)
+        enable(menu.findItem(R.id.track_pitch_item), loaded)
+        enable(menu.findItem(R.id.clear_pitch), loaded && session.pitchTrack != null)
+        enable(menu.findItem(R.id.tone_found), loaded && found?.found == true)
+        menu.findItem(R.id.tunings).subMenu?.let { tunings ->
+            if (tunings.size() == 0) {
+                Notes.TUNINGS.forEachIndexed { i, hz -> tunings.add(TUNING_GROUP, TUNING_ITEM + i, i, tuningName(hz)) }
+                tunings.setGroupCheckable(TUNING_GROUP, true, true)
+            }
+            tunings.findItem(TUNING_ITEM + Notes.TUNINGS.indexOf(Playback.tone.a4))?.isChecked = true
         }
         enable(menu.findItem(R.id.zoom_selection), loaded && session.selection != null)
         enable(menu.findItem(R.id.continue_pause), loaded && !Engine.playing() && Playback.pausedAt != null)
@@ -1623,6 +2003,13 @@ class MainActivity : Activity(), WaveformView.Listener {
                 updateMenu()
             }
             in BOOST_ITEM until BOOST_ITEM + BOOSTS.size -> setBoostFactor(BOOSTS[item.itemId - BOOST_ITEM])
+            in TUNING_ITEM until TUNING_ITEM + Notes.TUNINGS.size -> setTuning(Notes.TUNINGS[item.itemId - TUNING_ITEM])
+            R.id.find_note_item -> findNote()
+            R.id.track_pitch_item -> trackPitch()
+            R.id.clear_pitch -> clearPitch()
+            R.id.tone_item -> setTone(Playback.tone.copy(on = !Playback.tone.on))
+            R.id.tone_found -> toneToFound()
+            R.id.notes_panel_item -> showNotesTab()
             R.id.skip -> {
                 val choices = intArrayOf(1, 2, 3, 5, 10, 15, 30, 60)
                 AlertDialog.Builder(this)
@@ -1865,6 +2252,11 @@ class MainActivity : Activity(), WaveformView.Listener {
             KeyEvent.KEYCODE_L -> if (shift) saveLoop() else setRepeat(!session.repeat)
             KeyEvent.KEYCODE_C -> if (shift) firstBeatHere() else setCountOn(!Playback.countIn(this).on)
             KeyEvent.KEYCODE_T -> tap()
+            KeyEvent.KEYCODE_K -> findNote()
+            KeyEvent.KEYCODE_P -> trackPitch()
+            KeyEvent.KEYCODE_R -> setTone(Playback.tone.copy(on = !Playback.tone.on))
+            KeyEvent.KEYCODE_LEFT_BRACKET -> setTone(Playback.tone.copy(midi = Playback.tone.midi - 1))
+            KeyEvent.KEYCODE_RIGHT_BRACKET -> setTone(Playback.tone.copy(midi = Playback.tone.midi + 1))
             KeyEvent.KEYCODE_ESCAPE -> setSelection(null)
             else -> return super.onKeyDown(keyCode, event)
         }
@@ -1903,6 +2295,10 @@ class MainActivity : Activity(), WaveformView.Listener {
         const val BOOST = 1.8  // el de siempre; la perilla no cambia de número
         private const val BOOST_GROUP = 10
         private const val BOOST_ITEM = 100
+        private const val TUNING_GROUP = 11
+        private const val TUNING_ITEM = 200
+        // Las notas que el menú de la perilla de la nota del tono ofrece: el Do y el La de cada octava
+        val TONE_CHOICES = (Notes.LOWEST_TONE..Notes.HIGHEST_TONE).filter { Math.floorMod(it, 12) in setOf(0, 9) }
 
         /** VALUE as the language of the phone writes it (1,8 in Spanish), without needless decimals. */
         fun number(value: Double, locale: java.util.Locale = java.util.Locale.getDefault()): String =

@@ -14,6 +14,10 @@
  * esa parte, sin mover la posición. Mientras suena, la vista sigue a la
  * posición, página a página.
  *
+ * La nota hallada en la selección (Notas > Buscar la nota) va escrita en ella; la
+ * altura seguida (Notas > Seguir la altura), sobre la onda: su curva, sobre una
+ * escala de notas, y la etiqueta de cada nota con su nombre y sus cents.
+ *
  * Sin un archivo, muestra las grabaciones abiertas hace poco, cada una con una
  * figura pequeña de su onda; un toque abre una.
  */
@@ -60,7 +64,18 @@ class WaveformView(context: Context, attrs: AttributeSet? = null) : View(context
     var rate = 44100
     var position = 0.0
     var selection: Pair<Double, Double>? = null
+        set(value) {
+            if (value != field) note = null  // (la nota hallada era de la selección de antes)
+            field = value
+            invalidate()
+        }
+    var note: String? = null  // la nota hallada en la selección (C4 −12 ¢), escrita en ella
         set(value) { field = value; invalidate() }
+    var pitchTrack: PitchTrack? = null  // la altura seguida en un trozo, dibujada sobre la onda
+        set(value) { field = value; invalidate() }
+    var pitchA4 = Notes.A4  // (la afinación de los nombres de sus notas)
+        set(value) { field = value; invalidate() }
+    var noteNames: List<String> = "C C♯ D E♭ E F F♯ G A♭ A B♭ B".split(" ")
     var repeating = false
         set(value) { field = value; invalidate() }
     var bookmarks: List<Bookmark> = emptyList()
@@ -156,6 +171,9 @@ class WaveformView(context: Context, attrs: AttributeSet? = null) : View(context
         start = start.coerceIn(0.0, max(0.0, duration - width * spp))
     }
 
+    /** The seconds in view, from the left edge to the right one. */
+    fun visibleRange(): Pair<Double, Double> = start to min(duration, start + width * spp)
+
     private fun xOf(seconds: Double) = ((seconds - start) / spp).toFloat()
     private fun secondsAt(x: Float) = (start + x * spp).coerceIn(0.0, duration)
 
@@ -218,6 +236,7 @@ class WaveformView(context: Context, attrs: AttributeSet? = null) : View(context
         drawRuler(canvas, w, top)
         drawWave(canvas, w, top + ruler + flagHeight, bottom - top - ruler - flagHeight)
         drawSelection(canvas, top, bottom)
+        drawPitch(canvas, w, top, bottom)
         drawMarks(canvas, top, bottom)
         if (loops.isNotEmpty()) drawLoops(canvas, w, bottom, h)
         pauseMark?.let { drawPauseMark(canvas, xOf(it), top, bottom) }
@@ -340,6 +359,133 @@ class WaveformView(context: Context, attrs: AttributeSet? = null) : View(context
         canvas.drawLine(x1, top + ruler, x1, bottom, line)
         fill.alpha = 255
         canvas.drawRect(x0, top, x1, top + 4 * density, fill)  // (también en la regla)
+        val note = note ?: return
+        // La nota hallada, en una etiqueta arriba a la izquierda de la selección
+        notePaint.textSize = 15 * density
+        val boxW = notePaint.measureText(note) + 12 * density
+        val boxH = notePaint.descent() - notePaint.ascent() + 4 * density
+        val left = max(0f, x0) + 4 * density
+        val boxTop = top + ruler + flagHeight + 4 * density
+        fill.color = palette.select
+        canvas.drawRoundRect(left, boxTop, left + boxW, boxTop + boxH, 4 * density, 4 * density, fill)
+        notePaint.color = palette.noteText
+        canvas.drawText(note, left + 6 * density, boxTop + 2 * density - notePaint.ascent(), notePaint)
+    }
+
+    private val notePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    private val pitchLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val scaleDots = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f
+        pathEffect = DashPathEffect(floatArrayOf(1.5f * density, 3 * density), 0f)
+    }
+
+    // --- la altura seguida, como en py-slowdown
+
+    private val pitchPath = android.graphics.Path()
+
+    private fun midiOf(hz: Double) = 69 + 12 * kotlin.math.log2(hz / pitchA4)
+
+    private fun drawPitch(canvas: Canvas, w: Int, top: Float, bottom: Float) {
+        val track = pitchTrack ?: return
+        val found = track.hz.filter { it > 0 }
+        if (found.isEmpty()) return
+        val x0 = max(0f, xOf(track.start))
+        val x1 = min(w.toFloat(), xOf(track.end))
+        if (x1 <= 0 || x0 >= w || x1 - x0 < 2) return
+        // Las notas, dos semitonos más allá de las halladas a cada lado, y al menos una octava
+        var low = floor(found.minOf { midiOf(it) }).toInt() - 2
+        var high = kotlin.math.ceil(found.maxOf { midiOf(it) }).toInt() + 2
+        if (high - low < 12) {
+            low -= (12 - (high - low)) / 2
+            high = low + 12
+        }
+        val yTop = top + ruler + flagHeight + 22 * density
+        val yBottom = bottom - 6 * density
+        fun yOf(midi: Double) = (yBottom - (midi - low) / (high - low) * (yBottom - yTop)).toFloat()
+        // Un velo sobre la onda, para que la curva se lea; y la escala: una línea en cada Do, o en cada semitono si
+        // hay sitio, con su nombre a la derecha
+        fill.color = palette.base
+        fill.alpha = 150
+        canvas.drawRect(x0, yTop - 18 * density, x1, yBottom + 4 * density, fill)
+        fill.alpha = 255
+        val each = (yBottom - yTop) / (high - low)
+        val semitones = each >= 10 * density
+        label.textSize = 10 * density
+        for (midi in low..high) {
+            if (!semitones && Math.floorMod(midi, 12) != 0) continue
+            val y = yOf(midi.toDouble())
+            val strong = Math.floorMod(midi, 12) == 0
+            if (strong) {
+                line.color = palette.faint
+                line.alpha = 150
+                line.strokeWidth = 1f
+                canvas.drawLine(x0, y, x1, y, line)
+                line.alpha = 255
+            } else {
+                scaleDots.color = palette.faint
+                scaleDots.alpha = 90
+                canvas.drawLine(x0, y, x1, y, scaleDots)
+            }
+            if (strong || (semitones && each >= 13 * density)) {
+                val name = Notes.name(midi, noteNames)
+                label.color = palette.faint
+                canvas.drawText(name, x1 - label.measureText(name) - 4 * density, y - 2 * density, label)
+            }
+        }
+        label.textSize = 11 * density
+        // La curva, a trozos: se corta donde no hay altura (o donde falta más de un par de cuadros)
+        val path = pitchPath.apply { reset() }
+        var open = false
+        var last = -1.0
+        for (i in track.times.indices) {
+            val t = track.times[i]
+            val f = track.hz[i]
+            val x = xOf(t)
+            if (f <= 0 || x < -20 * density || x > w + 20 * density) {
+                open = false
+                continue
+            }
+            val y = yOf(midiOf(f))
+            if (!open || t - last > 0.06) path.moveTo(x, y) else path.lineTo(x, y)
+            open = true
+            last = t
+        }
+        pitchLine.color = palette.base
+        pitchLine.alpha = 200
+        pitchLine.strokeWidth = 4.5f * density
+        canvas.drawPath(path, pitchLine)
+        pitchLine.color = palette.pitch
+        pitchLine.strokeWidth = 2 * density
+        canvas.drawPath(path, pitchLine)
+        // Cada nota: una barra suave a su altura, de su comienzo a su final, y su nombre con sus cents encima (si no
+        // tapa el de antes)
+        notePaint.textSize = 11 * density
+        var right = Float.NEGATIVE_INFINITY
+        for (note in track.notes) {
+            val a = xOf(note.start)
+            val b = xOf(note.end)
+            if (b < 0 || a > w) continue
+            val y = yOf(midiOf(note.hz))
+            fill.color = palette.pitch
+            fill.alpha = 60
+            canvas.drawRect(a, y - 4 * density, max(a + 2 * density, b), y + 4 * density, fill)
+            fill.alpha = 255
+            val text = Notes.text(note.hz, pitchA4, noteNames)
+            val boxW = notePaint.measureText(text) + 8 * density
+            val boxH = notePaint.descent() - notePaint.ascent() + 2 * density
+            val boxTop = y - 10 * density - boxH
+            if (a < right + 3 * density) continue
+            right = a + boxW
+            fill.color = palette.pitch
+            canvas.drawRoundRect(a, boxTop, a + boxW, boxTop + boxH, 3 * density, 3 * density, fill)
+            notePaint.color = palette.pitchText
+            canvas.drawText(text, a + 4 * density, boxTop + density - notePaint.ascent(), notePaint)
+        }
     }
 
     private fun drawMarks(canvas: Canvas, top: Float, bottom: Float) {

@@ -370,6 +370,8 @@ bool Player::load(std::shared_ptr<Audio> audio) {
     {
         std::lock_guard<std::mutex> guard(lock_);
         equalizer_->set(eq_gains_);
+        tone_ = std::make_unique<notes::Tone>(audio->rate);
+        tone_->set(tone_settings_);
     }
     {
         std::lock_guard<std::mutex> guard(lock_);
@@ -404,6 +406,8 @@ void Player::unload() {
     if (output_) output_->close();
     renderer_.reset();
     audio_.reset();
+    std::lock_guard<std::mutex> guard(lock_);
+    tone_.reset();
 }
 
 void Player::request(int kind, double a, double b) {
@@ -543,6 +547,25 @@ void Player::set_equalizer(const Gains& gains) {
     request(EQUALIZER);
 }
 
+void Player::set_tone(const notes::ToneSettings& settings) {
+    bool wake;
+    {
+        std::lock_guard<std::mutex> guard(lock_);
+        tone_settings_ = settings;
+        if (tone_) tone_->set(settings);
+        wake = settings.on && tone_ && sleeping_;
+    }
+    if (!wake || !output_) return;
+    // En pausa la salida duerme: el tono la despierta (y el hilo productor no la dormirá mientras suene).
+    std::lock_guard<std::mutex> control(control_);
+    {
+        std::lock_guard<std::mutex> guard(lock_);
+        wake = sleeping_;
+        sleeping_ = false;
+    }
+    if (wake) output_->resume();
+}
+
 void Player::set_quality(int quality) {
     quality_ = (quality >= QUALITY_HIGH && quality <= QUALITY_R2) ? quality : QUALITY_HIGH;
     request(QUALITY, quality_);
@@ -603,7 +626,7 @@ void Player::produce() {
                 // La salida se maneja sin el cerrojo, que su función también toma.
                 auto now = std::chrono::steady_clock::now();
                 bool sleep = false;
-                if (playing_ || gain_ != 0) idle_since = now;
+                if (playing_ || gain_ != 0 || (tone_ && !tone_->silent())) idle_since = now;
                 else if (!sleeping_ && now - idle_since > std::chrono::milliseconds(500)) sleep = true;
                 if (output_ && (sleep || output_->lost())) {
                     guard.unlock();
@@ -702,8 +725,17 @@ void Player::fade_tail() {
 void Player::callback(float* out, int frames) {
     const int ch = audio_ ? audio_->channels : 1;
     std::fill(out, out + size_t(frames) * ch, 0.0f);
-    float target_gain = playing_ ? 1.0f : 0.0f;
     std::lock_guard<std::mutex> guard(lock_);
+    music(out, frames, ch);
+    if (tone_ && !tone_->silent()) {
+        // El tono de referencia, en todos los canales, con su propio volumen (no el de la grabación).
+        tone_->render(out, frames, ch);
+        for (int i = 0; i < frames * ch; ++i) out[i] = std::min(1.0f, std::max(-1.0f, out[i]));
+    }
+}
+
+void Player::music(float* out, int frames, int ch) {
+    float target_gain = playing_ ? 1.0f : 0.0f;
     if (gain_ == 0.0f && target_gain == 0.0f) return;
     int64_t filled = 0;
     while (filled < frames && !queue_.empty()) {

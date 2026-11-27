@@ -173,4 +173,44 @@ class SidecarTest {
         val broken = File(folder, "y.slx").apply { writeText("<py-slowdown") }
         assertNull(Sidecar.read(broken))
     }
+
+    // La altura seguida, como la escribe py-slowdown 2.0: los pares tiempo y hertz (solo donde se halló) y las notas
+    private val withPitch = """<?xml version='1.0' encoding='UTF-8'?>
+<py-slowdown version="2.0.0" format="1">
+  <file path="/home/x/song.mp3" name="song.mp3" size="0" modified="2026-11-27T13:46:36" />
+  <saved>2026-11-27T13:46:36</saved>
+  <position seconds="0.0" />
+  <playback speed="1.0" pitch="0.0" formants="false" />
+  <hearing channels="both" filter="none" />
+  <bookmarks />
+  <loops />
+  <pitch start="95.0" end="96.0">
+    <curve>95.012 196.021 95.052 196.018 95.500 220.500</curve>
+    <note start="95.06" end="95.46" hz="196.0193" />
+  </pitch>
+</py-slowdown>
+"""
+
+    @Test
+    fun readsAndWritesThePitchOfPySlowdown() {
+        val s = Sidecar.read(withPitch)!!
+        val track = s.pitchTrack!!
+        assertEquals(95.0, track.start, 0.0)
+        assertEquals(96.0, track.end, 0.0)
+        assertEquals(listOf(95.012, 95.052, 95.5), track.times.toList())
+        assertEquals(listOf(196.021, 196.018, 220.5), track.hz.toList())
+        assertEquals(listOf(PitchNote(95.06, 95.46, 196.0193)), track.notes)
+        // Escrito aquí, igual (y sin los cuadros sin altura)
+        s.pitchTrack = PitchTrack(95.0, 96.0, doubleArrayOf(95.012, 95.032, 95.052, 95.5),
+            doubleArrayOf(196.021, 0.0, 196.0184, 220.5), track.notes)
+        val text = Sidecar.format(s, Source("/home/x/song.mp3", "song.mp3", 0), "1.6", LocalDateTime.of(2026, 11, 27, 13, 0))
+        val ours = text.substring(text.indexOf("  <pitch"), text.indexOf("</py-slowdown>"))
+        val theirs = withPitch.substring(withPitch.indexOf("  <pitch"), withPitch.indexOf("</py-slowdown>"))
+        assertEquals(theirs, ours)
+        assertEquals(3, Sidecar.read(text)!!.pitchTrack!!.times.size)
+        // Sin altura, sin <pitch>; una que no se entiende, nada
+        assertFalse(Sidecar.format(Session(), Source("/x.mp3", "x.mp3"), "1.6").contains("<pitch"))
+        assertNull(Sidecar.read(withPitch.replace("95.012 196.021", "95.012 x"))!!.pitchTrack)
+        assertNull(Sidecar.read(withPitch.replace("start=\"95.0\" end=\"96.0\"", "start=\"96.0\" end=\"95.0\""))!!.pitchTrack)
+    }
 }

@@ -5,6 +5,43 @@ Los cambios de Slowdown, la versión para Android de
 [GitHub](https://github.com/nivaca/slowdown-android) y
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
+## Sin publicar
+
+Las notas de un pasaje, como en py-slowdown 1.9 y 2.0: la nota de la
+selección, su altura seguida nota a nota y un tono de referencia. El análisis
+es el de py-slowdown, que viene de
+[py-tuner](https://github.com/nivaca/py-tuner), un afinador del mismo autor.
+
+- Una pestaña nueva, **Notas**, y un menú Notas (Buscar la nota, Seguir la
+  altura, Borrar la curva de la altura, Tono de referencia, Tono en la nota
+  encontrada, Afinación).
+- **Buscar la nota**: la nota principal de la selección (o de los dos
+  segundos desde la posición), con sus cents y su frecuencia, escrita sobre
+  la selección y en la pestaña Notas, con las otras notas que destacan (las
+  de un acorde) y cómo se oye con la altura cambiada. Se mide otra vez sobre
+  sus armónicos, a centésimas de cent. Debajo, el espectro de la selección,
+  con sus picos más claros nombrados y los armónicos de la nota encontrada
+  marcados.
+- **Seguir la altura**: la altura de la selección (o de la parte a la
+  vista), seguida en segundo plano, dibujada como una curva sobre la forma de
+  onda, sobre una escala de notas, con el nombre y los cents de cada nota
+  hallada. El mismo botón la detiene. La curva y sus notas se guardan en el
+  `.slx`, en el mismo `<pitch>` que py-slowdown, de modo que una seguida en el
+  teléfono se ve en el ordenador, y al revés.
+- **Tono de referencia**: una nota que suena con la grabación o sola, en
+  pausa o tocando, con su propio volumen: su nota y sus cents en perillas (♭
+  y ♯ la mueven un semitono), un acorde sobre ella (la nota sola, con su
+  quinta, con su octava, mayor, menor) y su sonido (puro, suave, brillante).
+  **Oírla** lo pone en la nota recién encontrada, como se oye. Calla cuando
+  Slowdown sale de la pantalla.
+- **Afinación**: el La4 de 415 a 446 Hz, para los nombres de las notas y para
+  el tono.
+- Con un teclado: K busca la nota, P sigue la altura, R enciende y apaga el
+  tono, [ y ] lo mueven un semitono.
+- py-slowdown 1.9 hizo además que arrastrar sobre la forma de onda
+  seleccione. En el teléfono arrastrar sigue moviendo la vista, y mantener el
+  dedo y arrastrar selecciona, como antes.
+
 ## 1.5 — 2026-11-26
 
 Importar .xsc ya no está en el menú, y con él se va la importación de los

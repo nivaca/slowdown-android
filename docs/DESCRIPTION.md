@@ -6,7 +6,7 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 1.5. Here I explain how it was made, in eight stages.
+the current one is 1.5. Here I explain how it was made, in nine stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
@@ -314,10 +314,54 @@ with it: rather than leave a reader that nothing calls, I took out `Transcribe.k
 with no recording open, which had been modelled on that import, keeps
 working as stage 7 left it.
 
+9. The notes of a passage
+-------------------------
+
+py-slowdown 1.9 and 2.0 brought the notes of a passage: Find the note of a
+selection, a reference tone that sounds with the recording, and the pitch
+of a part followed note by note and drawn over the waveform. The pitch
+detector of 2.0 is that of py-tuner, my tuner, copied into py-slowdown
+with its tests. I translated `notes.py` and `pitch.py` into C++
+(`notes.cpp`, `pitch.cpp`), and their tests with them, with the same
+synthetic strings and melodies, so that the phone is held to the same
+precision: every frame of an open string within a tenth of a cent, a note
+found within a hundredth of a cent of where it was put. The FFTs are those
+of Rubber Band, which the equalizer already used; it only has sizes that
+are powers of two, so the one spectrum of py-tuner taken at an odd length
+(the median that tells the noise from the harmonics) is now taken with
+zeros after it. The tests passed with that.
+
+Two things had to change for the phone. Tracking a part is slow: on this
+computer, a quarter of a second for each second of music in one core, and
+the phone is slower. So the part is cut into pieces of about two seconds,
+which as many threads as there are cores take one after another; each
+piece starts without knowing the note before it, which is the only
+difference from the desktop. The other was memory. Find the note measures
+its note again on up to 24 frames spread over the selection, after a
+high-pass filter applied, in py-slowdown, to the whole selection at once.
+For a selection of two minutes that is one FFT of sixteen million points,
+too much for a phone, and it took more than two seconds even here. The
+filter is now applied to each frame that is measured, with a quarter of a
+second on each side, and the tests still pass to the same hundredths of a
+cent.
+
+The rest is the window. The panel has a fourth tab, Notes, with the note
+found, its spectrum (`SpectrumView.kt`), the tone on three knobs and its
+lists, and the tuning; the menu has the same items as the desktop's menu
+Notes, and K, P, R, [ and ] do what they do there. The tone sounds in the
+engine's output also while paused, so the output, which sleeps after half
+a second of silence, is woken by the tone and kept awake while it sounds.
+It stops when the app leaves the screen: with the screen off nobody would
+see it, or turn it off. The curve is kept in the `.slx` in the same
+`<pitch>` as py-slowdown's, and a test checks that what the phone writes is
+exactly what py-slowdown 2.0 writes. Dragging to select, the other change
+of 1.9, did not come: on the phone a drag moves the view, and selecting is
+already a long press and a drag.
+
 Testing
 -------
 
-There are 60 tests. Seven are programs in C++ that test the
+There are 66 tests. Nine are programs in C++ that test the
 engine compiled for the computer, run by CTest: the audio in memory (its
 chunks, reading across them, the peaks of the waveform), the renderer (the
 copy bit for bit at 1×; the length and the pitch of the stretched sound at
@@ -330,9 +374,14 @@ WAV mixed down to stereo), the ways of hearing (the kernels of the filters,
 the channels, the bass with and without, and that block after block gives
 the same as the whole filter at once), and the export (a valid WAV, the
 same samples at 1×, twice as long at 0.5×, a selection, and the filter's
-delay made up, also with the equalizer), and the equalizer (its curve,
+delay made up, also with the equalizer), the equalizer (its curve,
 each band's gain, flat untouched, the blocks a convolution, a change
-without a click). Thirty-three tests in Kotlin, run on the JVM, check the
+without a click), and the notes, with the signals of py-slowdown's and
+py-tuner's tests (open strings, a weak or missing fundamental, the
+inharmonicity, noise and silence without pitch, the notes of a melody
+tracked with one thread and with four, a note to a hundredth of a cent, a
+chord, the tone without clicks, and the tone sounding while the player is
+paused). Thirty-seven tests in Kotlin, run on the JVM, check the
 `.slx` (that one written by py-slowdown is read, that what is written is
 read back, the numbers written as Python writes them, the names of the
 files and how the right one is found, the whole file repeated), the
@@ -341,7 +390,9 @@ factors, that the licences in the app, in `LICENSES/` and in the documents
 agree, how their texts are fitted to the screen, the `.slx` in any folder,
 the rules of the count-in and its bars and beats, the equalizer's curve,
 its presets and its place in the `.slx`, the
-recent recordings, and where a pause goes back to. Twenty tests in Python
+recent recordings, where a pause goes back to, the names and cents of the
+notes, and the `<pitch>` of the `.slx`, compared with one written by
+py-slowdown 2.0. Twenty tests in Python
 check the tools of the release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the three kinds at once, each
 test in a process of its own.
 
@@ -364,9 +415,11 @@ selection with the strip of the whole file, the value shown large, the
 clock, a knob's menu, the start screen, and a `.xsc` imported through the
 picker. The things of stage 7 were tried on the Moto g55 again: the grey
 items of the menu, a `.slx` loaded with nothing open, and the pause.
+The notes of stage 9 were checked by their tests and by the `.slx` of
+py-slowdown; on the phone they are still to be tried.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
-documentation, Slowdown has 105 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 12,030 lines:
-2,790 of C++ in the engine, 3,960 of Kotlin in the window, 1,740 in the
+documentation, Slowdown has 114 files of its own (code, layouts, texts,
+build files, the store texts, tests and tools) with about 15,050 lines:
+4,130 of C++ in the engine, 4,790 of Kotlin in the window, 2,360 in the
 tests and 1,670 in the tools.

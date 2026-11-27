@@ -13,7 +13,8 @@
 // archivo donde empieza y cuántos cuadros del archivo vale cada cuadro de
 // salida, de modo que la posición que se muestra es la que suena. Los cortes
 // (pausa, salto, cambio entre copia y Rubber Band) se suavizan con rampas de
-// pocos milisegundos, para que no chasqueen.
+// pocos milisegundos, para que no chasqueen. Encima de la grabación, y aunque esté
+// en pausa, suena el tono de referencia (notes::Tone), si está encendido.
 
 #pragma once
 
@@ -32,6 +33,7 @@
 #include "audio.h"
 #include "equalizer.h"
 #include "hearing.h"
+#include "notes.h"
 
 namespace RubberBand { class RubberBandStretcher; }
 
@@ -155,6 +157,8 @@ public:
     void set_volume(double volume) { volume_.store(float(volume)); }
     void set_hearing(int channels, int filter);  // cómo se oye (hearing.h)
     void set_equalizer(const Gains& gains);      // las cinco bandas, en dB (equalizer.h); plano, nada
+    // The reference tone (notes.h): it sounds while SETTINGS.on, playing or not, if a file is open.
+    void set_tone(const notes::ToneSettings& settings);
     double speed() const { return speed_; }
     double pitch() const { return pitch_; }
 
@@ -181,6 +185,8 @@ private:
     std::unique_ptr<Hearing> hearing_;
     Gains eq_gains_{};       // las del ecualizador, que el hilo productor toma con el pedido EQUALIZER
     std::unique_ptr<Equalizer> equalizer_;
+    notes::ToneSettings tone_settings_;
+    std::unique_ptr<notes::Tone> tone_;  // (con el cerrojo: lo toman la salida y set_tone)
 
     mutable std::mutex lock_;
     std::condition_variable wake_;
@@ -202,6 +208,7 @@ private:
     int64_t target() const;
     void cut_queue(int64_t keep);
     void fade_tail();
+    void music(float* out, int frames, int ch);
 };
 
 }  // namespace slowdown

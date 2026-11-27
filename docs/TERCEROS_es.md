@@ -52,6 +52,33 @@ video) los decodifican los códecs de Android. Esos son del sistema del
 teléfono, no del APK.
 
 
+De dónde viene el análisis de las notas
+---------------------------------------
+
+Las Notas de Slowdown (Buscar la nota, Seguir la altura, el espectro de la
+selección y el tono de referencia) son las de py-slowdown 1.9 y 2.0. Su código
+es el de py-slowdown, traducido de Python a C++ y Kotlin; su detector de la
+altura llegó a py-slowdown desde py-tuner, ambos del mismo autor:
+
+| Software | Licencia | Lo que Slowdown tomó de él |
+|---|---|---|
+| [py-slowdown](https://github.com/nivaca/py-slowdown) 2.0.0, de Nicolas Vaughan | GPL-3.0-or-later | Código traducido: `notes.py` (la nota de un trozo, por la suma de sus armónicos sobre el espectro promediado; el tono de referencia) a `app/src/main/cpp/notes.cpp`, y `pitch.py` (el detector de la altura, el seguimiento de un trozo, sus notas, el espectro con sus picos más claros nombrados) a `app/src/main/cpp/pitch.cpp`; sus pruebas, a `tests/native/test_notes.cpp` y `test_pitch.cpp`; el dibujo de la curva y del espectro, y el elemento `<pitch>` del `.slx` |
+| [py-tuner](https://github.com/nivaca/py-tuner) (también en [Codeberg](https://codeberg.org/nivaca/py-tuner)), de Nicolas Vaughan | GPL-3.0-or-later | Por medio de py-slowdown, cuyo `pitch.py` se copió de py-tuner 0.3.0: el período por el método de McLeod, la octava elegida por los armónicos y cada armónico medido con exactitud para ajustar la fundamental con la inarmonicidad de una cuerda |
+
+py-tuner debe algunas ideas de ese detector a otros tres afinadores, cuyo
+código se leyó para py-tuner, sin copiarlo (ni py-tuner, ni py-slowdown, ni
+Slowdown tienen nada de él):
+
+| Software | Licencia | Las ideas que llegaron a Slowdown por py-tuner |
+|---|---|---|
+| [Strobie](https://github.com/dsego/strobe-tuner) (strobe-tuner), de Davorin Šego | GPL-3.0 | La prominencia de una parcial sobre el fondo que la rodea (su pila de armónicos), con la que se elige la octava y se nombran los picos del espectro; el filtro paso alto bajo el margen; el espectro con sus picos más fuertes nombrados |
+| [Entropy Piano Tuner](https://gitlab.com/tp3/Entropy-Piano-Tuner), de Haye Hinrichsen y Christoph Wick | GPL-3.0 | Los pesos negativos del núcleo de su reconocedor de teclas, donde caerían las parciales de una octava equivocada |
+| [Tuneo](https://github.com/DonBraulio/tuneo), de Braulio Ríos | "MIT No-Competition" (MIT con una restricción sobre las tiendas comerciales de aplicaciones) | Seguir la nota que suena (su octava) de un instante al siguiente |
+
+Las FFT de este análisis son las de Rubber Band (su propia FFT, en la
+compilación de un solo archivo que se nombra arriba).
+
+
 Herramientas con que se compila y se prueba
 -------------------------------------------
 
