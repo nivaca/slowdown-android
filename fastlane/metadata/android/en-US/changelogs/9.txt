@@ -1,0 +1,1 @@
+• Larger controls: the knobs and the buttons are a little larger, for the finger, and menu > Size of the controls chooses Normal (as before), Large (the default) or Larger. The icons grow with their buttons; a row that would no longer fit the screen has its knobs and icon buttons narrowed until it fits.

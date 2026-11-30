@@ -5,7 +5,7 @@ Los cambios de Slowdown, la versión para Android de
 [GitHub](https://github.com/nivaca/slowdown-android) y
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
-## Sin publicar
+## 1.7 — 2026-11-29
 
 - **Mandos más grandes**: las perillas y los botones son algo mayores, para
   el dedo, y menú > Tamaño de los mandos elige Normal (como antes), Grande

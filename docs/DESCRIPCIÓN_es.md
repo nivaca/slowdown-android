@@ -1,4 +1,4 @@
-# Slowdown 1.6: descripción
+# Slowdown 1.7: descripción
 
 ## Análisis
 
