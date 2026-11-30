@@ -1,0 +1,1 @@
+• El botón Velocidades muestra un velocímetro en lugar de su nombre, como en py-slowdown: un arco con cinco marcas, la aguja y su eje. Mantenido apretado, dice qué es.

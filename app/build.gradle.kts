@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.nivaca.slowdown"
         minSdk = 31
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.7"
+        versionCode = 10
+        versionName = "1.8"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }

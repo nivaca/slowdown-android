@@ -1,0 +1,1 @@
+• The button Speeds shows a speedometer instead of its name, as in py-slowdown: an arc with five ticks, the needle and its hub. Held, it says what it is.
