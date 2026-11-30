@@ -5,7 +5,7 @@ All notable changes to Slowdown, the Android version of
 [GitHub](https://github.com/nivaca/slowdown-android) and
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
-## Unreleased
+## 1.6 — 2026-11-29
 
 The notes of a passage, as in py-slowdown 1.9 and 2.0: the note of the
 selection, its pitch followed note by note, and a reference tone. The

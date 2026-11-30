@@ -5,7 +5,7 @@ Los cambios de Slowdown, la versión para Android de
 [GitHub](https://github.com/nivaca/slowdown-android) y
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
-## Sin publicar
+## 1.6 — 2026-11-29
 
 Las notas de un pasaje, como en py-slowdown 1.9 y 2.0: la nota de la
 selección, su altura seguida nota a nota y un tono de referencia. El análisis

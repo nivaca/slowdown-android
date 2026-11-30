@@ -1,0 +1,2 @@
+The notes of a passage, as in py-slowdown 1.9 and 2.0: the note of the selection, its pitch followed note by note, and a reference tone. The analysis is py-slowdown's, which comes from py-tuner, a tuner by the same author.
+• A new tab Notes, and a menu Notes (Find the note, Track the pitch, Clear the pitch curve, Reference tone, Tone on the note found, Tuning).

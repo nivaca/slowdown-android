@@ -1,0 +1,2 @@
+Las notas de un pasaje, como en py-slowdown 1.9 y 2.0: la nota de la selección, su altura seguida nota a nota y un tono de referencia. El análisis es el de py-slowdown, que viene de py-tuner, un afinador del mismo autor.
+• Una pestaña nueva, Notas, y un menú Notas (Buscar la nota, Seguir la altura, Borrar la curva de la altura, Tono de referencia, Tono en la nota encontrada, Afinación).
