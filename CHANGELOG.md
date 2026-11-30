@@ -5,6 +5,12 @@ All notable changes to Slowdown, the Android version of
 [GitHub](https://github.com/nivaca/slowdown-android) and
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
+## Unreleased
+
+- The button Speeds shows a speedometer instead of its name, as in
+  py-slowdown: an arc with five ticks, the needle and its hub. Held, it
+  says what it is.
+
 ## 1.7 — 2026-11-29
 
 - **Larger controls**: the knobs and the buttons are a little larger, for

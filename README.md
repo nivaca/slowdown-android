@@ -73,7 +73,7 @@ What it does
 - Speed from 0.25× to 3×, changed while it plays, with the pitch kept. The
   stretching is done by the [Rubber Band Library](https://breakfastquay.com/rubberband/),
   with its R3 ("finer") engine. At 1× the file is played as it is, sample
-  for sample. The button Speeds has the speeds of py-slowdown (50%, 75%,
+  for sample. The button with a speedometer has the speeds of py-slowdown (50%, 75%,
   100%…). A lighter quality (half the processor) or the older R2 engine
   (crisp attacks) can be chosen in the menu. A speed changed from the
   keyboard or a menu, or a pitch from the keyboard, is shown large on the

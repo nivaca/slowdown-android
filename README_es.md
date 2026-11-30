@@ -76,7 +76,7 @@ Qué hace
 - Velocidad de 0,25× a 3×, que se cambia mientras suena, sin cambiar la
   altura. El estiramiento lo hace la [biblioteca Rubber Band](https://breakfastquay.com/rubberband/),
   con su motor R3 («finer»). A 1× el archivo suena tal cual, muestra por
-  muestra. El botón Velocidades tiene las de py-slowdown (50 %, 75 %,
+  muestra. El botón del velocímetro tiene las de py-slowdown (50 %, 75 %,
   100 %…). En el menú se puede elegir una calidad ligera (la mitad del
   procesador) o el motor anterior, R2 (ataques nítidos). Una velocidad
   cambiada con el teclado o con un menú, o una altura cambiada con el

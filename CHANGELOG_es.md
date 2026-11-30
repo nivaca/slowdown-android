@@ -5,6 +5,12 @@ Los cambios de Slowdown, la versión para Android de
 [GitHub](https://github.com/nivaca/slowdown-android) y
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
+## Sin publicar
+
+- El botón Velocidades muestra un velocímetro en lugar de su nombre, como
+  en py-slowdown: un arco con cinco marcas, la aguja y su eje. Mantenido
+  apretado, dice qué es.
+
 ## 1.7 — 2026-11-29
 
 - **Mandos más grandes**: las perillas y los botones son algo mayores, para

@@ -130,7 +130,7 @@ middle, ticks around it, and an uneven scale around the value straight up
 desktop the pointer follows the mouse; under a finger a small knob is
 hidden, so here it turns by dragging up or to the right, and a double tap
 takes it home. There are knobs for the speed (with 1× and the menu
-Speeds), the semitones and the cents (with ø), and the volume, with Boost,
+Speeds, since 1.8 a speedometer), the semitones and the cents (with ø), and the volume, with Boost,
 as in py-slowdown: the square of the knob's value, times the factor of
 Boost, and the knob in red where the sound passes the recording's. The
 factor, as in the desktop's Settings, is chosen in the menu (Volume boost:

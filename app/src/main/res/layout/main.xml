@@ -95,7 +95,8 @@
             android:layout_height="wrap_content" />
         <Button android:id="@+id/normal_speed" style="@style/SmallButton" android:text="1×"
             android:contentDescription="@string/normal_speed" />
-        <Button android:id="@+id/speeds" style="@style/SmallButton" android:text="@string/speeds" />
+        <ImageButton android:id="@+id/speeds" style="@style/Tool" android:layout_width="44dp"
+            android:src="@drawable/ic_speeds" android:contentDescription="@string/speeds" />
 
         <ImageView
             android:layout_width="20dp"
