@@ -351,8 +351,13 @@ lists, and the tuning; the menu has the same items as the desktop's menu
 Notes, and K, P, R, [ and ] do what they do there. The tone sounds in the
 engine's output also while paused, so the output, which sleeps after half
 a second of silence, is woken by the tone and kept awake while it sounds.
-It stops when the app leaves the screen: with the screen off nobody would
-see it, or turn it off. The curve is kept in the `.slx` in the same
+At first it stopped when the app left the screen, since with the screen
+off nobody could see it or turn it off; but practising with the phone
+locked against a held note is what one wants, so the playback service now
+comes to the front for the tone too, playing or paused, and its
+notification names the tone and has a fourth button that stops it, on the
+lock screen as well. Unplugging the headphones stops it, as it pauses the
+recording. The curve is kept in the `.slx` in the same
 `<pitch>` as py-slowdown's, and a test checks that what the phone writes is
 exactly what py-slowdown 2.0 writes. Dragging to select, the other change
 of 1.9, did not come: on the phone a drag moves the view, and selecting is

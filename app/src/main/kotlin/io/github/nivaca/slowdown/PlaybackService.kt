@@ -7,6 +7,10 @@
  * Mientras suena, Android no congela la aplicación; en pausa, la notificación
  * se queda (para seguir desde allí) pero ya se puede quitar.
  *
+ * El tono de referencia también lo trae al primer plano: sigue sonando con la
+ * pantalla bloqueada, en pausa o tocando, y la notificación lleva entonces un
+ * botón para callarlo.
+ *
  * También pausa si se desconectan los auriculares. Sigue a la ventana mirando
  * el motor cada medio segundo: si se pausa o termina, lo muestra.
  */
@@ -37,6 +41,7 @@ class PlaybackService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var shownPlaying: Boolean? = null
     private var shownTitle: String? = null
+    private var shownTone: String? = null
     private var foreground = false
     private var noisyRegistered = false
 
@@ -72,7 +77,8 @@ class PlaybackService : Service() {
         // Empezado con startForegroundService, debe pasar por el primer plano enseguida, aunque luego se detenga
         if (!foreground) {
             try {
-                startForeground(ID, notification(Engine.playing(), Playback.source?.name ?: getString(R.string.app_name)),
+                startForeground(ID, notification(Engine.playing(), Playback.source?.name ?: getString(R.string.app_name),
+                    if (Playback.tone.on) toneText() else null),
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
                 foreground = true
             } catch (_: Exception) {
@@ -83,6 +89,7 @@ class PlaybackService : Service() {
             ACTION_TOGGLE -> Playback.toggle(this)
             ACTION_BACK -> Playback.jump(this, -skip())
             ACTION_FORWARD -> Playback.jump(this, skip())
+            ACTION_TONE_OFF -> Playback.toneOff(this)
             ACTION_CLOSE -> {
                 close()
                 return START_NOT_STICKY
@@ -111,8 +118,9 @@ class PlaybackService : Service() {
     }
 
     private fun close() {
-        // Pausa, guarda y quita la notificación; el archivo sigue abierto en la ventana
+        // Pausa, calla el tono, guarda y quita la notificación; el archivo sigue abierto en la ventana
         if (Engine.playing()) Engine.pause()
+        Playback.toneOff(this, tell = false)
         Playback.save(this)
         Playback.abandonFocus(this)
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -127,6 +135,9 @@ class PlaybackService : Service() {
         }
         Playback.takeEnded()  // (al final del archivo, vuelve adonde empezó a tocar, también sin la ventana)
         val playing = Engine.playing()
+        val tone = Playback.tone.on
+        // (suena algo: la grabación, o el tono, que suena también en pausa)
+        val sounding = playing || tone
         val title = Playback.source?.name ?: getString(R.string.app_name)
         // El estado va siempre (la posición avanza), la notificación solo cuando cambia algo
         media.setPlaybackState(PlaybackState.Builder()
@@ -137,16 +148,18 @@ class PlaybackService : Service() {
             .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                 (Engine.position() * 1000).toLong(), if (playing) Playback.session.speed.toFloat() else 0f)
             .build())
-        if (!force && playing == shownPlaying && title == shownTitle) return
+        val toneText = if (tone) toneText() else null
+        if (!force && playing == shownPlaying && title == shownTitle && toneText == shownTone) return
         shownPlaying = playing
         shownTitle = title
+        shownTone = toneText
         media.setMetadata(MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, getString(R.string.app_name))
             .putLong(MediaMetadata.METADATA_KEY_DURATION, (Engine.duration() * 1000).toLong())
             .build())
-        val notification = notification(playing, title)
-        if (playing) {
+        val notification = notification(playing, title, toneText)
+        if (sounding) {
             try {
                 startForeground(ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
                 foreground = true
@@ -171,30 +184,45 @@ class PlaybackService : Service() {
     private fun command(action: String, code: Int): PendingIntent = PendingIntent.getForegroundService(this, code,
         Intent(this, PlaybackService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
 
-    private fun notification(playing: Boolean, title: String): Notification {
+    /** The tone sounding, as the notification says it: "Tone A3 +5". */
+    private fun toneText(): String {
+        val t = Playback.tone
+        val name = Notes.name(t.midi, getString(R.string.note_names).split(" "))
+        return getString(R.string.tone_sounding, "$name ${Notes.centsText(t.cents.toDouble())}".trimEnd())
+    }
+
+    private fun notification(playing: Boolean, title: String, toneText: String?): Notification {
         val skip = skip().toInt()
         fun action(icon: Int, text: String, act: String, code: Int) =
             Notification.Action.Builder(Icon.createWithResource(this, icon), text, command(act, code)).build()
-        return Notification.Builder(this, CHANNEL)
+        val speed = getString(R.string.speed_value, "%.2f".format(java.util.Locale.ROOT, Playback.session.speed))
+        val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
-            .setContentText(getString(R.string.speed_value, "%.2f".format(java.util.Locale.ROOT, Playback.session.speed)))
+            .setContentText(if (toneText != null) "$speed · $toneText" else speed)
             .setContentIntent(openApp())
             .setDeleteIntent(command(ACTION_CLOSE, 4))
-            .setOngoing(playing)
+            .setOngoing(playing || toneText != null)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(action(R.drawable.ic_back, getString(R.string.back, skip), ACTION_BACK, 1))
             .addAction(if (playing) action(R.drawable.ic_pause, getString(R.string.pause), ACTION_TOGGLE, 2)
                 else action(R.drawable.ic_play, getString(R.string.play), ACTION_TOGGLE, 2))
             .addAction(action(R.drawable.ic_forward, getString(R.string.forward, skip), ACTION_FORWARD, 3))
-            .setStyle(Notification.MediaStyle().setMediaSession(media.sessionToken).setShowActionsInCompactView(0, 1, 2))
+        // con el tono sonando, un cuarto botón lo calla (también en la vista compacta y en la pantalla de bloqueo)
+        val compact = if (toneText != null) {
+            builder.addAction(action(R.drawable.ic_stop, getString(R.string.tone_stop), ACTION_TONE_OFF, 5))
+            intArrayOf(0, 1, 2, 3)
+        } else intArrayOf(0, 1, 2)
+        return builder
+            .setStyle(Notification.MediaStyle().setMediaSession(media.sessionToken).setShowActionsInCompactView(*compact))
             .build()
     }
 
-    // Se desconectaron los auriculares: no sigue sonando por el altavoz
+    // Se desconectaron los auriculares: no sigue sonando por el altavoz (ni la grabación ni el tono)
     private val noisy = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (Engine.playing()) Playback.pause(context)
+            Playback.toneOff(context)
         }
     }
 
@@ -205,6 +233,7 @@ class PlaybackService : Service() {
         const val ACTION_BACK = "io.github.nivaca.slowdown.BACK"
         const val ACTION_FORWARD = "io.github.nivaca.slowdown.FORWARD"
         const val ACTION_CLOSE = "io.github.nivaca.slowdown.CLOSE"
+        const val ACTION_TONE_OFF = "io.github.nivaca.slowdown.TONE_OFF"
 
         @Volatile var running = false
 

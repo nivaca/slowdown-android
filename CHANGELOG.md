@@ -31,8 +31,10 @@ analysis is py-slowdown's, which comes from
   or playing, with its own volume: its note and cents on knobs (♭ and ♯ move
   it a semitone), a chord on it (the note alone, with its fifth, with its
   octave, major, minor) and its sound (pure, soft, bright). **Hear it** puts
-  it on the note just found, as it is heard. It stops when Slowdown leaves
-  the screen.
+  it on the note just found, as it is heard. It goes on sounding with the
+  screen locked or another app in front, paused or playing: the media
+  notification then names it and has a button to stop it (also on the
+  lock screen), and it stops when the headphones are unplugged.
 - **Tuning**: A4 from 415 to 446 Hz, for the names of the notes and for the
   tone.
 - With a keyboard: K finds the note, P tracks the pitch, R turns the tone on

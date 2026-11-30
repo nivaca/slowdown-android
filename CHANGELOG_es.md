@@ -32,8 +32,11 @@ es el de py-slowdown, que viene de
   pausa o tocando, con su propio volumen: su nota y sus cents en perillas (♭
   y ♯ la mueven un semitono), un acorde sobre ella (la nota sola, con su
   quinta, con su octava, mayor, menor) y su sonido (puro, suave, brillante).
-  **Oírla** lo pone en la nota recién encontrada, como se oye. Calla cuando
-  Slowdown sale de la pantalla.
+  **Oírla** lo pone en la nota recién encontrada, como se oye. Sigue
+  sonando con la pantalla bloqueada o con otra aplicación delante, en pausa
+  o tocando: la notificación lo nombra entonces y trae un botón para
+  callarlo (también en la pantalla de bloqueo), y calla si se desconectan
+  los auriculares.
 - **Afinación**: el La4 de 415 a 446 Hz, para los nombres de las notas y para
   el tono.
 - Con un teclado: K busca la nota, P sigue la altura, R enciende y apaga el

@@ -50,7 +50,7 @@ Las pruebas del motor se compilaron también para el teléfono y pasan allí. La
 
 ## Plataforma
 
-Necesita Android 12 o posterior, en un teléfono ARM de 64 bits. No usa internet. Sus únicos permisos son los del servicio de reproducción en primer plano, que Android concede sin preguntar; los archivos se abren con el selector de Android, que da acceso a cada uno, y la carpeta de los `.slx`, si se elige, con el selector de carpetas. Lee MP3, FLAC, WAV y AIFF por sí mismo, y lo demás que Android decodifique.
+Necesita Android 12 o posterior, en un teléfono ARM de 64 bits. No usa internet. Sus únicos permisos son los del servicio de reproducción en primer plano, que Android concede sin preguntar (el servicio mantiene sonando la grabación y también el tono de referencia con la pantalla bloqueada, y su notificación trae un botón para callar el tono); los archivos se abren con el selector de Android, que da acceso a cada uno, y la carpeta de los `.slx`, si se elige, con el selector de carpetas. Lee MP3, FLAC, WAV y AIFF por sí mismo, y lo demás que Android decodifique.
 
 ### Los códecs de Android
 

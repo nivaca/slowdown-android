@@ -20,6 +20,8 @@
     <string name="forward">%1$d s adelante; mantenga apretado para seguir</string>
     <string name="speed">Velocidad</string>
     <string name="speed_value">Velocidad %1$s×</string>
+    <string name="tone_sounding">Tono %1$s</string>
+    <string name="tone_stop">Callar el tono</string>
     <string name="slower">Más lento</string>
     <string name="faster">Más rápido</string>
     <string name="normal_speed">Velocidad normal</string>

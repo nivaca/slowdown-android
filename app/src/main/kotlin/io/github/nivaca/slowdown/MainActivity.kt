@@ -149,6 +149,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         setActionBar(findViewById(R.id.toolbar))
         prefs = getSharedPreferences("settings", MODE_PRIVATE)
         palette = Palette(this)
+        Playback.toneShown = toneShown
         skip = prefs.getInt("skip", 5)
         bind()
         // De borde a borde (obligatorio desde Android 15): nada queda bajo la barra de estado ni la de navegación
@@ -178,6 +179,8 @@ class MainActivity : Activity(), WaveformView.Listener {
         super.onResume()
         Choreographer.getInstance().postFrameCallback(ticker)
         if (loaded) showPlaying()
+        // (el tono pudo callarse desde la notificación mientras la ventana no estaba)
+        showTone()
     }
 
     override fun onPause() {
@@ -186,20 +189,18 @@ class MainActivity : Activity(), WaveformView.Listener {
         save()
     }
 
-    // El tono de referencia calla al salir de la ventana (con la pantalla apagada, o con otra aplicación delante,
-    // nadie lo apagaría ni lo vería sonar); al girar la pantalla, no
-    override fun onStop() {
-        super.onStop()
-        if (!isChangingConfigurations && Playback.tone.on) setTone(Playback.tone.copy(on = false))
-    }
-
     // Al salir de la ventana sigue sonando (el servicio de reproducción la reemplaza); al cerrarla del todo
     // sin que suene, el archivo se cierra
+    // Lo que la ventana hace cuando el tono se calla desde fuera (la notificación, los auriculares)
+    private val toneShown: () -> Unit = { runOnUiThread { showTone() } }
+
     override fun onDestroy() {
         super.onDestroy()
         if (tracking) Engine.trackCancel()  // (lo seguido llegaría a esta ventana, que ya no está)
+        if (Playback.toneShown === toneShown) Playback.toneShown = null
         if (isFinishing && !Engine.playing()) {
             save()
+            Playback.toneOff(this, tell = false)  // (con el archivo cerrado, el tono no suena)
             Engine.nativeClose()
             loaded = false
             Playback.abandonFocus(this)
@@ -1504,6 +1505,9 @@ class MainActivity : Activity(), WaveformView.Listener {
         }
         Playback.tone = tone
         Engine.setTone(tone)
+        // El servicio de reproducción lo sigue: al sonar, el tono sigue con la pantalla bloqueada, y la notificación
+        // lo dice y trae un botón para callarlo
+        PlaybackService.update(this, starting = tone.on && !before.on)
         prefs.edit().putInt("tone_midi", tone.midi).putInt("tone_cents", tone.cents).putString("tone_chord", tone.chord)
             .putString("tone_timbre", tone.timbre).putInt("tone_volume", tone.volume).putFloat("tone_a4", tone.a4.toFloat())
             .apply()

@@ -102,7 +102,8 @@ What it does
   the play button of headphones plays and pauses.
 - Interface in English and in Spanish, as the phone is set.
 - Plays on with the screen off, or with another app in front, with a media
-  notification and the lock screen's controls.
+  notification and the lock screen's controls; the reference tone sounds on
+  too, with a button there to stop it.
 - Counts in before playing, as a metronome (the metronome button, or C;
   hold it for its settings): the number of clicks and the tempo are chosen,
   and the tempo can follow the speed and be measured by tapping with the

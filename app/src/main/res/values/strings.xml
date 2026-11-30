@@ -21,6 +21,8 @@
     <string name="forward">Forward %1$d s; hold to keep going</string>
     <string name="speed">Speed</string>
     <string name="speed_value">Speed %1$s×</string>
+    <string name="tone_sounding">Tone %1$s</string>
+    <string name="tone_stop">Stop the tone</string>
     <string name="slower">Slower</string>
     <string name="faster">Faster</string>
     <string name="normal_speed">Normal speed</string>

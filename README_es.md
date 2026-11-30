@@ -106,7 +106,8 @@ Qué hace
   el botón de los auriculares toca y pausa.
 - Interfaz en inglés y en español, según el idioma del teléfono.
 - Sigue sonando con la pantalla apagada, o con otra aplicación delante, con
-  una notificación y los mandos de la pantalla de bloqueo.
+  una notificación y los mandos de la pantalla de bloqueo; el tono de
+  referencia también, con un botón allí para callarlo.
 - Cuenta antes de tocar, como un metrónomo (el botón del metrónomo, o C;
   manténgalo apretado para sus ajustes): se eligen el número de golpes y el
   tempo, que puede seguir la velocidad y medirse marcando el pulso (T); el

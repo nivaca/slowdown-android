@@ -178,6 +178,19 @@ object Playback {
         PlaybackService.update(context)
     }
 
+    /** Silences the reference tone, if it sounds (from the notification, or when the headphones go); TELL: and
+     * the service updates its notification. The window, if it is there, shows it. */
+    fun toneOff(context: Context, tell: Boolean = true) {
+        if (!tone.on) return
+        tone = tone.copy(on = false)
+        Engine.setTone(tone)
+        toneShown?.invoke()
+        if (tell) PlaybackService.update(context)
+    }
+
+    // La ventana, mientras está, para mostrar el tono callado desde fuera de ella
+    var toneShown: (() -> Unit)? = null
+
     fun toggle(context: Context) = if (Engine.playing()) pause(context) else play(context)
 
     fun jump(context: Context, seconds: Double) {
