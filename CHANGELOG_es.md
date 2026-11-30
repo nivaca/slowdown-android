@@ -5,6 +5,14 @@ Los cambios de Slowdown, la versión para Android de
 [GitHub](https://github.com/nivaca/slowdown-android) y
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
+## Sin publicar
+
+- **Mandos más grandes**: las perillas y los botones son algo mayores, para
+  el dedo, y menú > Tamaño de los mandos elige Normal (como antes), Grande
+  (el de omisión) o Más grande. Los íconos crecen con sus botones; una fila
+  que ya no cabría en la pantalla estrecha sus perillas y sus botones de
+  ícono hasta caber.
+
 ## 1.6 — 2026-11-29
 
 Las notas de un pasaje, como en py-slowdown 1.9 y 2.0: la nota de la

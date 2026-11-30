@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lo que un mando medía antes de agrandarlo (el ajuste Tamaño de los mandos), guardado en él mismo -->
+    <item name="original_size" type="id" />
+</resources>

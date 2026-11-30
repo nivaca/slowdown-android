@@ -184,8 +184,18 @@ class Knob(context: Context, attrs: AttributeSet? = null) : View(context, attrs)
         return true
     }
 
+    /** How much larger than SIZE_DP it is drawn (the setting Control size), with its numbers. */
+    var scale = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            label.textSize = 12 * density * value
+            requestLayout()
+            invalidate()
+        }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val size = (SIZE_DP * density).roundToInt()
+        val size = (SIZE_DP * density * scale).roundToInt()
         setMeasuredDimension(resolveSize(size, widthMeasureSpec), resolveSize(size, heightMeasureSpec))
     }
 

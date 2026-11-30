@@ -218,4 +218,8 @@ The stretching is done by the Rubber Band Library, © Particular Programs Ltd. (
         <item quantity="one">%1$d note at %2$s</item>
         <item quantity="other">%1$d notes at %2$s</item>
     </plurals>
+    <string name="control_size">Size of the controls</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Large</string>
+    <string name="size_larger">Larger</string>
 </resources>

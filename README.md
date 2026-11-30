@@ -60,6 +60,8 @@ What it does
   a small picture of its waveform; a tap opens one.
 - The clock switches with a tap: the time played, the time left, and, with
   a first beat, the bar and the beat.
+- The knobs and the buttons come in three sizes (menu > Size of the
+  controls): Normal, Large (the default) and Larger.
 - Play, pause, stop, go to the start or to the end, back and forward by a
   skip length chosen in the menu (1 to 60 seconds; hold the button to keep
   going).

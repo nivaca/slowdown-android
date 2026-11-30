@@ -18,9 +18,11 @@ Cargar un `.slx` sin una grabación abierta pide la suya. Las opciones del menú
 
 Se prefirió C++ a conservar Python porque PortAudio, la salida de sonido de py-slowdown, no existe en Android, y porque un hilo de Python que alimenta la salida cada pocos milisegundos es un riesgo en un teléfono. La ventana usa los controles de Android, sin Jetpack Compose ni otras bibliotecas: el programa no depende de nada fuera de Android y de lo que trae en `third_party/`.
 
+Los mandos tienen tres tamaños (menú > Tamaño de los mandos: Normal, Grande, el de omisión, a 1,15 veces, y Más grande, a 1,3): la ventana agranda las perillas, los botones con sus íconos y las listas desde lo que les dio la disposición, y estrecha las perillas y los botones de ícono de una fila que ya no cabe en la pantalla.
+
 ## Implementación
 
-Sin las bibliotecas de `third_party/`, los textos de `LICENSES/` ni la documentación, el programa tiene 114 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 15 050 líneas: 4130 de C++ en el motor, 4790 de Kotlin en la ventana, 2360 en las pruebas y 1670 en las herramientas. Se compila con Gradle 9.9, el complemento de Android 9.5, el NDK 29 y CMake 3.31.
+Sin las bibliotecas de `third_party/`, los textos de `LICENSES/` ni la documentación, el programa tiene 115 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 15 200 líneas: 4130 de C++ en el motor, 4920 de Kotlin en la ventana, 2360 en las pruebas y 1670 en las herramientas. Se compila con Gradle 9.9, el complemento de Android 9.5, el NDK 29 y CMake 3.31.
 
 ### Rubber Band
 

@@ -40,12 +40,15 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
+import android.util.TypedValue
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.CompoundButton
+import android.widget.ImageView
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
@@ -152,6 +155,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         Playback.toneShown = toneShown
         skip = prefs.getInt("skip", 5)
         bind()
+        applyControlSize()
         // De borde a borde (obligatorio desde Android 15): nada queda bajo la barra de estado ni la de navegación
         findViewById<View>(R.id.root).setOnApplyWindowInsetsListener { view, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -191,6 +195,106 @@ class MainActivity : Activity(), WaveformView.Listener {
 
     // Al salir de la ventana sigue sonando (el servicio de reproducción la reemplaza); al cerrarla del todo
     // sin que suene, el archivo se cierra
+    // --- el tamaño de los mandos: las perillas y los botones, algo mayores para el dedo (el ajuste Tamaño de los mandos)
+
+    private fun controlScale(): Float = CONTROL_SIZES[prefs.getString("control_size", DEFAULT_CONTROL_SIZE)]
+        ?: CONTROL_SIZES.getValue(DEFAULT_CONTROL_SIZE)
+
+    private fun setControlSize(key: String) {
+        prefs.edit().putString("control_size", key).apply()
+        applyControlSize()
+        updateMenu()
+    }
+
+    private var fittedWidth = -1  // (el ancho para el que se ajustaron las filas; al girar la pantalla, otra vez)
+
+    /** Sizes the knobs and the buttons by the setting, from what the layout gave them; then the rows that would
+     * no longer fit the screen are narrowed. */
+    private fun applyControlSize() {
+        val root = findViewById<ViewGroup>(R.id.root)
+        scaleControls(root, controlScale())
+        root.requestLayout()
+        fittedWidth = -1
+        root.post { fitRows(root) }
+        if (!fitListening) {
+            fitListening = true
+            root.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
+                if (r - l != fittedWidth && fittedWidth != -1) applyControlSize()
+            }
+        }
+    }
+
+    private var fitListening = false
+
+    private fun scaleControls(view: View, s: Float) {
+        // (la onda, el espectro, la curva y las listas no son mandos: su tamaño es otro asunto)
+        if (view is WaveformView || view is SpectrumView || view is EqCurve || view is ListView) return
+        val lp = view.layoutParams
+        // lo que medía al principio: ancho, alto, letra, ancho mínimo (en píxeles)
+        val original = view.getTag(R.id.original_size) as? FloatArray ?: floatArrayOf(
+            lp?.width?.toFloat() ?: 0f, lp?.height?.toFloat() ?: 0f,
+            (view as? TextView)?.textSize ?: 0f, view.minimumWidth.toFloat()).also { view.setTag(R.id.original_size, it) }
+        fun sized(px: Float) = if (px > 0) (px * s).roundToInt() else px.toInt()
+        val density = resources.displayMetrics.density
+        when (view) {
+            is Knob -> {
+                view.scale = s
+                lp.width = (Knob.SIZE_DP * density * s).roundToInt()
+                lp.height = lp.width
+            }
+            is ImageButton -> {
+                lp.width = sized(original[0])
+                lp.height = sized(original[1])
+                // el ícono (de 24 dp) crece con el botón
+                val icon = 24 * density * s
+                val pad = ((minOf(lp.width, lp.height) - icon) / 2).coerceAtLeast(0f).roundToInt()
+                view.scaleType = ImageView.ScaleType.FIT_CENTER
+                view.setPadding(pad, pad, pad, pad)
+            }
+            is CompoundButton -> view.setTextSize(TypedValue.COMPLEX_UNIT_PX, original[2] * s)
+            is Button -> {
+                lp.height = sized(original[1])
+                view.setTextSize(TypedValue.COMPLEX_UNIT_PX, original[2] * s)
+                view.minWidth = sized(original[3])
+                view.minimumWidth = view.minWidth
+            }
+            is Spinner -> lp.height = sized(original[1])
+        }
+        if (view is ViewGroup) for (i in 0 until view.childCount) scaleControls(view.getChildAt(i), s)
+    }
+
+    /** The rows of controls wider than the screen are narrowed: the knobs and the icon buttons shrink together,
+     * as much as needed (the knobs stay round). */
+    private fun fitRows(root: ViewGroup) {
+        fittedWidth = root.width
+        fun visit(view: View) {
+            if (view is LinearLayout && view.orientation == LinearLayout.HORIZONTAL &&
+                (0 until view.childCount).any { view.getChildAt(it) is Knob || view.getChildAt(it) is ImageButton }) {
+                val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                view.measure(free, free)
+                val wanted = view.measuredWidth
+                val room = view.width
+                if (room in 1 until wanted) {
+                    val shrinkable = (0 until view.childCount).map { view.getChildAt(it) }
+                        .filter { it is Knob || it is ImageButton }
+                    val theirs = shrinkable.sumOf { it.layoutParams.width }
+                    if (theirs > 0) {
+                        // lo que sobra sale de ellos solos; los botones de texto quedan como están
+                        val factor = ((theirs - (wanted - room) - 2).toFloat() / theirs).coerceIn(0.6f, 1f)
+                        for (child in shrinkable) {
+                            child.layoutParams.width = (child.layoutParams.width * factor).toInt()
+                            if (child is Knob) child.layoutParams.height = child.layoutParams.width
+                            child.requestLayout()
+                        }
+                    }
+                }
+                return
+            }
+            if (view is ViewGroup) for (i in 0 until view.childCount) visit(view.getChildAt(i))
+        }
+        visit(root)
+    }
+
     // Lo que la ventana hace cuando el tono se calla desde fuera (la notificación, los auriculares)
     private val toneShown: () -> Unit = { runOnUiThread { showTone() } }
 
@@ -1918,6 +2022,11 @@ class MainActivity : Activity(), WaveformView.Listener {
     private fun updateMenu() {
         val menu = menu ?: return
         menu.findItem(R.id.formants).isChecked = session.formants
+        menu.findItem(when (prefs.getString("control_size", DEFAULT_CONTROL_SIZE)) {
+            "normal" -> R.id.size_normal
+            "larger" -> R.id.size_larger
+            else -> R.id.size_large
+        }).isChecked = true
         val quality = prefs.getInt("quality", Engine.QUALITY_HIGH)
         menu.findItem(when (quality) {
             Engine.QUALITY_LIGHT -> R.id.quality_light
@@ -1996,6 +2105,9 @@ class MainActivity : Activity(), WaveformView.Listener {
                 Engine.setFormants(session.formants)
                 updateMenu()
             }
+            R.id.size_normal -> setControlSize("normal")
+            R.id.size_large -> setControlSize("large")
+            R.id.size_larger -> setControlSize("larger")
             R.id.quality_high, R.id.quality_light, R.id.quality_r2 -> {
                 val quality = when (item.itemId) {
                     R.id.quality_light -> Engine.QUALITY_LIGHT
@@ -2299,6 +2411,9 @@ class MainActivity : Activity(), WaveformView.Listener {
         const val BOOST = 1.8  // el de siempre; la perilla no cambia de número
         private const val BOOST_GROUP = 10
         private const val BOOST_ITEM = 100
+        // El tamaño de los mandos: cuánto más grandes que en la disposición (Grande, el de omisión, desde la 1.7)
+        val CONTROL_SIZES = mapOf("normal" to 1f, "large" to 1.15f, "larger" to 1.3f)
+        const val DEFAULT_CONTROL_SIZE = "large"
         private const val TUNING_GROUP = 11
         private const val TUNING_ITEM = 200
         // Las notas que el menú de la perilla de la nota del tono ofrece: el Do y el La de cada octava

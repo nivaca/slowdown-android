@@ -6,7 +6,7 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 1.6. Here I explain how it was made, in nine stages.
+the current one is 1.6. Here I explain how it was made, in ten stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
@@ -363,6 +363,26 @@ exactly what py-slowdown 2.0 writes. Dragging to select, the other change
 of 1.9, did not come: on the phone a drag moves the view, and selecting is
 already a long press and a drag.
 
+
+10. Larger controls
+-------------------
+
+On the phone, with an instrument in the other hand, the knobs of 56 dp and
+the buttons of 40 to 48 dp were small for a finger.  I did not change the
+layout: the window sizes its controls once it is made, from what the
+layout gave each of them (kept in the view itself, so that a smaller size
+goes back to it), by the setting menu > Size of the controls: Normal, as
+before, Large, 1.15 times, which is now the default, and Larger, 1.3
+times.  A knob is measured and drawn larger, with its numbers; an icon
+button grows, and its icon of 24 dp with it; a text button gets a taller
+frame and a larger text; the lists of the panels get taller.  The rows
+were made for a phone about 400 dp wide, and the transport row (eight
+buttons) and the rows of the knobs would no longer fit at the larger
+sizes: after the layout, each row is measured at its natural width, and
+when it is wider than the screen its knobs and icon buttons are narrowed
+together until it fits, the text buttons left as they are.  Turning the
+phone sizes them again for the new width.
+
 Testing
 -------
 
@@ -421,10 +441,13 @@ clock, a knob's menu, the start screen, and a `.xsc` imported through the
 picker. The things of stage 7 were tried on the Moto g55 again: the grey
 items of the menu, a `.slx` loaded with nothing open, and the pause.
 The notes of stage 9 were checked by their tests and by the `.slx` of
-py-slowdown; on the phone they are still to be tried.
+py-slowdown; on the phone they are still to be tried. The three sizes of
+stage 10 were looked at on the emulator, with the width of the phone (411
+dp): every row fits, and at Larger the knobs of the row of the speed are
+narrowed a little.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
-documentation, Slowdown has 114 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 15,050 lines:
-4,130 of C++ in the engine, 4,790 of Kotlin in the window, 2,360 in the
+documentation, Slowdown has 115 files of its own (code, layouts, texts,
+build files, the store texts, tests and tools) with about 15,200 lines:
+4,130 of C++ in the engine, 4,920 of Kotlin in the window, 2,360 in the
 tests and 1,670 in the tools.

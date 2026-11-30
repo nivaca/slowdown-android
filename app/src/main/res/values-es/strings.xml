@@ -217,4 +217,8 @@ El estiramiento lo hace la biblioteca Rubber Band, © Particular Programs Ltd. (
         <item quantity="one">%1$d nota en %2$s</item>
         <item quantity="other">%1$d notas en %2$s</item>
     </plurals>
+    <string name="control_size">Tamaño de los mandos</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Grande</string>
+    <string name="size_larger">Más grande</string>
 </resources>

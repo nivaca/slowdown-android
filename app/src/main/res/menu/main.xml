@@ -54,6 +54,16 @@
         <menu />
     </item>
     <item android:id="@+id/skip" android:title="@string/skip_length" />
+    <!-- El tamaño de las perillas y los botones -->
+    <item android:id="@+id/control_size" android:title="@string/control_size">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item android:id="@+id/size_normal" android:title="@string/size_normal" />
+                <item android:id="@+id/size_large" android:title="@string/size_large" />
+                <item android:id="@+id/size_larger" android:title="@string/size_larger" />
+            </group>
+        </menu>
+    </item>
     <item android:id="@+id/save" android:title="@string/save_slx" />
     <item android:id="@+id/export_audio" android:title="@string/export_audio" />
     <item android:id="@+id/export_slx" android:title="@string/export_slx" />

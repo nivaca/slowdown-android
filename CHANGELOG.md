@@ -5,6 +5,14 @@ All notable changes to Slowdown, the Android version of
 [GitHub](https://github.com/nivaca/slowdown-android) and
 [Codeberg](https://codeberg.org/nivaca/slowdown-android).
 
+## Unreleased
+
+- **Larger controls**: the knobs and the buttons are a little larger, for
+  the finger, and menu > Size of the controls chooses Normal (as before),
+  Large (the default) or Larger. The icons grow with their buttons; a row
+  that would no longer fit the screen has its knobs and icon buttons
+  narrowed until it fits.
+
 ## 1.6 — 2026-11-29
 
 The notes of a passage, as in py-slowdown 1.9 and 2.0: the note of the

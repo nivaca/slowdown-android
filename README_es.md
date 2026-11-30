@@ -63,6 +63,8 @@ Qué hace
   una con una figura pequeña de su onda; un toque abre una.
 - El reloj cambia con un toque: el tiempo tocado, el que falta y, con un
   primer pulso, el compás y el pulso.
+- Las perillas y los botones tienen tres tamaños (menú > Tamaño de los
+  mandos): Normal, Grande (el de omisión) y Más grande.
 - Tocar, pausar, detener, ir al principio o al final, atrás y adelante según una
   longitud del salto que se elige en el menú (de 1 a 60 segundos; mantenga
   apretado el botón para seguir).
