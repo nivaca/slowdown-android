@@ -6,7 +6,7 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 1.8. Here I explain how it was made, in ten stages.
+the current one is 1.8. Here I explain how it was made, in eleven stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
@@ -149,9 +149,9 @@ release in one command: it runs the tests, raises the version, writes the
 notes for the stores from the changelogs (`tools/store_notes.py`), commits
 and signs the tag, builds the signed APK from the tag, writes `SHA256SUMS`,
 checks every signature with only the public key, as a user would, and
-publishes on GitHub and Codeberg; then it puts the APK in my own F-Droid
-repository. The APK is signed with a key of its own for Android (RSA, 4096
-bits), kept out of git, and with the OpenPGP key of py-slowdown. The
+publishes on GitHub; then it puts the APK in my own F-Droid repository.
+The APK is signed with a key of its own for Android (RSA, 4096 bits), kept
+out of git, and with the OpenPGP key of py-slowdown. The
 F-Droid recipe names the NDK, and the engine is compiled without the paths
 of the machine and without a build id, so that F-Droid's build of a tag can
 match the published APK.
@@ -383,6 +383,20 @@ when it is wider than the screen its knobs and icon buttons are narrowed
 together until it fits, the text buttons left as they are.  Turning the
 phone sizes them again for the new width.
 
+
+11. GitHub only
+---------------
+
+I stopped using Codeberg for my programs. From version 1.9 the source and
+the releases of Slowdown are on GitHub alone, and the copy on Codeberg is no
+longer kept up to date. The release script lost its Codeberg steps, which
+made a second release there with `tea`, and the READMEs, the documents
+and the credits name GitHub only. My F-Droid repository did not move: it is
+still served from Codeberg's pages, at
+`https://nivaca.codeberg.page/fdroid/repo`, and each release still puts its
+APK there, so nothing changes for whoever added it to F-Droid.
+
+
 Testing
 -------
 
@@ -448,6 +462,6 @@ narrowed a little.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
 documentation, Slowdown has 115 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 15,200 lines:
+build files, the store texts, tests and tools) with about 15,150 lines:
 4,130 of C++ in the engine, 4,920 of Kotlin in the window, 2,360 in the
-tests and 1,670 in the tools.
+tests and 1,630 in the tools.

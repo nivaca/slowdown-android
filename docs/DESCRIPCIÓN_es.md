@@ -22,7 +22,7 @@ Los mandos tienen tres tamaños (menú > Tamaño de los mandos: Normal, Grande, 
 
 ## Implementación
 
-Sin las bibliotecas de `third_party/`, los textos de `LICENSES/` ni la documentación, el programa tiene 115 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 15 200 líneas: 4130 de C++ en el motor, 4920 de Kotlin en la ventana, 2360 en las pruebas y 1670 en las herramientas. Se compila con Gradle 9.9, el complemento de Android 9.5, el NDK 29 y CMake 3.31.
+Sin las bibliotecas de `third_party/`, los textos de `LICENSES/` ni la documentación, el programa tiene 115 archivos propios (código, disposiciones, textos, archivos de compilación, los textos de las tiendas, pruebas y herramientas), con unas 15 150 líneas: 4130 de C++ en el motor, 4920 de Kotlin en la ventana, 2360 en las pruebas y 1630 en las herramientas. Se compila con Gradle 9.9, el complemento de Android 9.5, el NDK 29 y CMake 3.31.
 
 ### Rubber Band
 
