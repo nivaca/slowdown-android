@@ -2,8 +2,12 @@
 
 All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
-[GitHub](https://github.com/nivaca/slowdown-android) and
-[Codeberg](https://codeberg.org/nivaca/slowdown-android).
+[GitHub](https://github.com/nivaca/slowdown-android).
+
+## Unreleased
+
+- The source and the releases are on GitHub only; the Codeberg repository
+  is no longer kept up to date (the F-Droid repository stays where it is).
 
 ## 1.8 — 2026-11-29
 

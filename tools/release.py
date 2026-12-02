@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Publica una versión nueva de Slowdown en GitHub (con gh) y en
-Codeberg (con tea), con lo que se haya escrito en los registros de cambios
-bajo «Unreleased» y «Sin publicar».
+"""Publica una versión nueva de Slowdown en GitHub (con gh), con lo que se
+haya escrito en los registros de cambios bajo «Unreleased» y «Sin
+publicar».
 
     python3 tools/release.py [--version X.Y] [--zenodo-draft | --no-zenodo] [--dry-run] [--yes]
 
 En orden:
 
 1. comprueba que el repositorio esté en main, sin nada por confirmar; que
-   gh, tea y gpg estén instalados, con la clave de OpenPGP del proyecto en
-   el llavero; que exista keystore.properties, y que CHANGELOG.md tenga una
+   gh y gpg estén instalados, con la clave de OpenPGP del proyecto en el
+   llavero; que exista keystore.properties, y que CHANGELOG.md tenga una
    sección «## Unreleased» y CHANGELOG_es.md una «## Sin publicar», no
    vacías; y corre todas las pruebas, en paralelo (tools/test.sh): si una
    falla, se detiene sin tocar nada;
@@ -31,16 +31,16 @@ En orden:
    lo haría quien baja la versión: en un GNUPGHOME temporal que solo tiene
    la clave pública del proyecto; comprueba también la etiqueta (git tag
    --verify).  Si algo no se verifica, se detiene sin publicar nada;
-7. sube main y la etiqueta a origin (que sube a GitHub y a Codeberg) y
-   crea la versión en cada forja, con el APK, SHA256SUMS, sus firmas y la
-   clave pública; las notas salen del registro de cambios.  Al final pone
+7. sube main y la etiqueta a origin (GitHub) y crea allí la versión, con
+   el APK, SHA256SUMS, sus firmas y la clave pública; las notas salen del
+   registro de cambios.  Al final pone
    el APK nuevo en el repositorio de F-Droid propio y lo publica
    (../fdroid-repo/tools/update.py --publish), si ese proyecto está junto
    a este; si falla, solo avisa, porque la versión ya está publicada;
 8. reúne el depósito para Zenodo en dist/zenodo/ (tools/zenodo.py
    collect: el árbol de la etiqueta, firmado, con SHA256SUMS y la clave
    pública, cada firma comprobada con solo esa clave), antes de subir
-   nada a las forjas, y al final, salvo con --no-zenodo, lo sube a Zenodo
+   nada a GitHub, y al final, salvo con --no-zenodo, lo sube a Zenodo
    y lo publica (tools/zenodo.py upload --publish, con el token de
    $ZENODO_TOKEN o del llavero), con un DOI nuevo bajo el mismo DOI de
    concepto.  Con --zenodo-draft lo deja como borrador, para publicarlo a
@@ -50,8 +50,8 @@ Antes del paso 3 muestra lo que va a hacer y pregunta; con --yes no
 pregunta, y con --dry-run solo lo muestra.  Si algo falla en el paso 7,
 correr el script de nuevo publica lo que falte: la versión de
 app/build.gradle.kts ya tiene su etiqueta.  Lo mismo vale para una versión
-publicada sin alguno de sus archivos en una de las forjas: se le añaden,
-si los que ya tiene en GitHub son los de dist/.
+publicada sin alguno de sus archivos en GitHub: se le añaden, si los que
+ya tiene son los de dist/.
 """
 
 import argparse
@@ -72,7 +72,6 @@ GRADLE = os.path.join('app', 'build.gradle.kts')
 PUBLIC_KEY = 'GPG-KEY-slowdown.asc'
 BRANCH = 'main'
 REPO = 'nivaca/slowdown-android'
-TEA_LOGIN = 'codeberg'
 SUMS = os.path.join('dist', 'SHA256SUMS')
 # The own F-Droid repository, next to this project: after each release it
 # gets the new APK (its tools/update.py checks it and publishes the site).
@@ -86,8 +85,8 @@ EDITED = [(GRADLE, r'versionCode = \d+'), (GRADLE, r'versionName = "[\d.]+"'),
           ('docs/DESCRIPTION.md', DESCRIPTION_VERSION),
           ('docs/DESCRIPCIÓN_es.md', DESCRIPCION_VERSION)]
 
-DESCRIPTION = ('Release a new version of Slowdown on GitHub and '
-               'Codeberg, from the "Unreleased" sections of the changelogs.')
+DESCRIPTION = ('Release a new version of Slowdown on GitHub, '
+               'from the "Unreleased" sections of the changelogs.')
 
 
 def zenodo_token() -> bool:
@@ -226,7 +225,7 @@ class Release:
         self.key = ''
 
     def check(self, resuming: bool):
-        for tool in ('git', 'gh', 'tea', 'gpg'):
+        for tool in ('git', 'gh', 'gpg'):
             if not shutil.which(tool):
                 sys.exit(f'release: {tool} is not installed')
         if not os.path.isfile(os.path.join(ROOT, 'keystore.properties')):
@@ -429,18 +428,6 @@ what each one is for.
                 run('gh', 'release', 'create', tag, *files, '--repo', REPO,
                     '--title', title, '--notes-file', notes, '--verify-tag',
                     capture=False)
-            # tea, dentro del repositorio, toma el remoto de GitHub aunque
-            # se le dé --repo; por eso corre en otra carpeta, con rutas
-            # absolutas.
-            where = ['--repo', REPO, '--login', TEA_LOGIN]
-            if self.codeberg_assets(tag) is not None:
-                self.add_missing_codeberg(tag, files)
-            else:
-                assets = [a for f in files
-                          for a in ('--asset', os.path.join(ROOT, f))]
-                run('tea', 'releases', 'create', *where, '--tag', tag,
-                    '--title', title, '--note-file', notes, *assets,
-                    capture=False, cwd=tmp)
         print(f'\nReleased Slowdown {name}.')
         update_fdroid_repo()
         if self.args.no_zenodo:
@@ -462,27 +449,11 @@ what each one is for.
             '--jq', '.assets[] | "\\(.name) \\(.digest)"').splitlines()
             if line)
 
-    def codeberg_assets(self, tag: str) -> set | None:
-        """The names of the files of the release TAG on Codeberg, or None
-        if there is no such release."""
-        where = ['--repo', REPO, '--login', TEA_LOGIN]
-        # (tea corre fuera del repositorio; véase publish)
-        with tempfile.TemporaryDirectory() as tmp:
-            listed = run('tea', 'releases', 'ls', *where, '--output',
-                         'simple', cwd=tmp)
-            if not re.search(rf'^{re.escape(tag)}\b', listed, re.MULTILINE):
-                return None
-            return set(re.findall(r'\S+', run(
-                'tea', 'releases', 'assets', 'ls', *where, '--output',
-                'simple', tag, cwd=tmp)))
-
     def incomplete(self, name: str) -> bool:
-        """Whether vNAME lacks a release, or a file, on either forge."""
+        """Whether vNAME lacks a release, or a file, on GitHub."""
         names = [os.path.basename(f) for f in self.files(name)]
         github = self.github_assets(f'v{name}')
-        codeberg = self.codeberg_assets(f'v{name}')
-        return github is None or codeberg is None or any(
-            n not in github or n not in codeberg for n in names)
+        return github is None or any(n not in github for n in names)
 
     def add_missing_github(self, tag: str, files: list[str]):
         """Upload to a release already made the files it lacks, if the
@@ -500,20 +471,6 @@ what each one is for.
         run('gh', 'release', 'upload', tag, *missing, '--repo', REPO,
             capture=False)
         print(f'GitHub: added to {tag}: '
-              + ', '.join(os.path.basename(f) for f in missing))
-
-    def add_missing_codeberg(self, tag: str, files: list[str]):
-        have = self.codeberg_assets(tag) or set()
-        missing = [f for f in files if os.path.basename(f) not in have]
-        if not missing:
-            print(f'Codeberg: {tag} is already released')
-            return
-        with tempfile.TemporaryDirectory() as tmp:
-            run('tea', 'releases', 'assets', 'create', '--repo', REPO,
-                '--login', TEA_LOGIN, tag,
-                *(os.path.join(ROOT, f) for f in missing), capture=False,
-                cwd=tmp)
-        print(f'Codeberg: added to {tag}: '
               + ', '.join(os.path.basename(f) for f in missing))
 
     def ask(self, text: str):
@@ -535,7 +492,7 @@ what each one is for.
             # se publicó sin alguno de sus archivos (SHA256SUMS, antes de
             # que el script lo hiciera).
             self.check(resuming=True)
-            self.ask(f'v{name} is tagged but not released on both forges '
+            self.ask(f'v{name} is tagged but not released on GitHub '
                      'with all its files: build it if needed, push it and '
                      'release what is missing.')
             apk = os.path.join(ROOT, self.files(name)[0])
@@ -562,8 +519,7 @@ what each one is for.
             sys.exit(f'release: the tag v{new} already exists')
         self.ask(f'Slowdown {name} → {new} (versionCode {code + 1}), '
                  'with the "Unreleased" notes.\nCommit, tag, build the signed '
-                 'APK from the tag, push to origin, and release on GitHub '
-                 'and Codeberg.')
+                 'APK from the tag, push to origin, and release on GitHub.')
         self.edit(code + 1, new)
         if not self.build():
             # Solo se deshace lo que hizo este script: el árbol estaba limpio.

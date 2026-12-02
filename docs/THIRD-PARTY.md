@@ -62,7 +62,7 @@ pitch detector came to py-slowdown from py-tuner, both by the same author:
 | Software | Licence | What Slowdown took from it |
 |---|---|---|
 | [py-slowdown](https://github.com/nivaca/py-slowdown) 2.0.0, by Nicolas Vaughan | GPL-3.0-or-later | Code translated: `notes.py` (the note of a part, by the sum of its harmonics over the averaged spectrum; the reference tone) into `app/src/main/cpp/notes.cpp`, and `pitch.py` (the pitch detector, the tracking of a part, its notes, the spectrum with its clearest peaks named) into `app/src/main/cpp/pitch.cpp`; their tests, into `tests/native/test_notes.cpp` and `test_pitch.cpp`; the drawing of the curve and of the spectrum, and the `<pitch>` element of the `.slx` |
-| [py-tuner](https://github.com/nivaca/py-tuner) (also on [Codeberg](https://codeberg.org/nivaca/py-tuner)), by Nicolas Vaughan | GPL-3.0-or-later | Through py-slowdown, whose `pitch.py` was copied from py-tuner 0.3.0: the period by McLeod's method, the octave chosen from the harmonics, and each harmonic measured exactly to fit the fundamental with the inharmonicity of a string |
+| [py-tuner](https://github.com/nivaca/py-tuner), by Nicolas Vaughan | GPL-3.0-or-later | Through py-slowdown, whose `pitch.py` was copied from py-tuner 0.3.0: the period by McLeod's method, the octave chosen from the harmonics, and each harmonic measured exactly to fit the fundamental with the inharmonicity of a string |
 
 py-tuner owes some ideas of that detector to three other tuners, whose
 sources were read, not copied, for py-tuner (no code of them is in py-tuner,
@@ -90,7 +90,7 @@ Tools that build and test it
 | [Kotlin compiler](https://kotlinlang.org) | Apache-2.0 | Compiles the window |
 | [JUnit](https://junit.org/junit4/) 4.13.2 | EPL-1.0 | The tests of the Kotlin code |
 | [GnuPG](https://gnupg.org) | GPL-3.0-or-later | Signs the APK, `SHA256SUMS` and the tag |
-| [gh](https://cli.github.com) and [tea](https://gitea.com/gitea/tea) | MIT | Make the releases on GitHub and Codeberg |
+| [gh](https://cli.github.com) | MIT | Makes the releases on GitHub |
 | [fdroidserver](https://gitlab.com/fdroid/fdroidserver) | AGPL-3.0-or-later | Makes the own F-Droid repository |
 | [FFmpeg](https://ffmpeg.org) | GPL-3.0-or-later (as built by RPM Fusion; it is not in the app) | Made the short test files of `tests/native/data/` |
 | [Inkscape](https://inkscape.org) | GPL-2.0-or-later | Draws the icon of the stores from its SVG |

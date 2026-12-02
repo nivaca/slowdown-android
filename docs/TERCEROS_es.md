@@ -63,7 +63,7 @@ altura llegó a py-slowdown desde py-tuner, ambos del mismo autor:
 | Software | Licencia | Lo que Slowdown tomó de él |
 |---|---|---|
 | [py-slowdown](https://github.com/nivaca/py-slowdown) 2.0.0, de Nicolas Vaughan | GPL-3.0-or-later | Código traducido: `notes.py` (la nota de un trozo, por la suma de sus armónicos sobre el espectro promediado; el tono de referencia) a `app/src/main/cpp/notes.cpp`, y `pitch.py` (el detector de la altura, el seguimiento de un trozo, sus notas, el espectro con sus picos más claros nombrados) a `app/src/main/cpp/pitch.cpp`; sus pruebas, a `tests/native/test_notes.cpp` y `test_pitch.cpp`; el dibujo de la curva y del espectro, y el elemento `<pitch>` del `.slx` |
-| [py-tuner](https://github.com/nivaca/py-tuner) (también en [Codeberg](https://codeberg.org/nivaca/py-tuner)), de Nicolas Vaughan | GPL-3.0-or-later | Por medio de py-slowdown, cuyo `pitch.py` se copió de py-tuner 0.3.0: el período por el método de McLeod, la octava elegida por los armónicos y cada armónico medido con exactitud para ajustar la fundamental con la inarmonicidad de una cuerda |
+| [py-tuner](https://github.com/nivaca/py-tuner), de Nicolas Vaughan | GPL-3.0-or-later | Por medio de py-slowdown, cuyo `pitch.py` se copió de py-tuner 0.3.0: el período por el método de McLeod, la octava elegida por los armónicos y cada armónico medido con exactitud para ajustar la fundamental con la inarmonicidad de una cuerda |
 
 py-tuner debe algunas ideas de ese detector a otros tres afinadores, cuyo
 código se leyó para py-tuner, sin copiarlo (ni py-tuner, ni py-slowdown, ni
@@ -91,7 +91,7 @@ Herramientas con que se compila y se prueba
 | [Compilador de Kotlin](https://kotlinlang.org) | Apache-2.0 | Compila la ventana |
 | [JUnit](https://junit.org/junit4/) 4.13.2 | EPL-1.0 | Las pruebas del código en Kotlin |
 | [GnuPG](https://gnupg.org) | GPL-3.0-or-later | Firma el APK, `SHA256SUMS` y la etiqueta |
-| [gh](https://cli.github.com) y [tea](https://gitea.com/gitea/tea) | MIT | Hacen las versiones en GitHub y en Codeberg |
+| [gh](https://cli.github.com) | MIT | Hace las versiones en GitHub |
 | [fdroidserver](https://gitlab.com/fdroid/fdroidserver) | AGPL-3.0-or-later | Hace el repositorio propio de F-Droid |
 | [FFmpeg](https://ffmpeg.org) | GPL-3.0-or-later (como lo compila RPM Fusion; no está en la aplicación) | Hizo los archivos cortos de prueba de `tests/native/data/` |
 | [Inkscape](https://inkscape.org) | GPL-2.0-or-later | Dibuja el icono de las tiendas desde su SVG |
