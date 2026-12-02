@@ -4,7 +4,7 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Sin publicar
+## 1.9 — 2026-12-01
 
 - El código y las versiones están solo en GitHub; el repositorio de Codeberg
   ya no se mantiene al día (el repositorio de F-Droid sigue donde está).

@@ -1,0 +1,1 @@
+• El código y las versiones están solo en GitHub; el repositorio de Codeberg ya no se mantiene al día (el repositorio de F-Droid sigue donde está).
