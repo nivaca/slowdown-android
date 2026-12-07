@@ -1,0 +1,2 @@
+El audio de un video de YouTube, desde su enlace, como Abrir de YouTube de py-slowdown.
+• Abrir de YouTube: Compartir un video desde la app de YouTube (o desde el navegador) y elegir Slowdown, o menú > Abrir de YouTube, que toma el enlace copiado; con un teclado, Ctrl+V abre el enlace copiado y Ctrl+Mayús+O pide uno. Se reconocen los enlaces de YouTube y de YouTube Music; de una lista se abre solo su video.

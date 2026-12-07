@@ -4,7 +4,7 @@ All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Unreleased
+## 2.0 — 2026-12-07
 
 The audio of a YouTube video, from its link, as py-slowdown's Open from
 YouTube.
