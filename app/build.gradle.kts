@@ -95,7 +95,7 @@ android {
 // sus bibliotecas y sus certificados) y QuickJS, que resuelve el acertijo en JavaScript de YouTube, vienen de
 // youtubedl-android: de su AAR se toman solo esos binarios, no su código (que traería AndroidX, Jackson y
 // Apache Commons); YtDlp.kt los corre.
-val youtubedl: Configuration by configurations.creating { isTransitive = false }
+val youtubedl: Configuration = configurations.create("youtubedl") { isTransitive = false }
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
