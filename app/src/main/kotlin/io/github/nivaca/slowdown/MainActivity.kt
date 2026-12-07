@@ -875,16 +875,23 @@ class MainActivity : Activity(), WaveformView.Listener {
         }
     }
 
-    // What went wrong, and what may help: yt-dlp updated (YouTube changes often)
+    // What went wrong; and, only when yt-dlp failed in a way a newer one may not, the offer to update it
+    // (YouTube changes often). The network, a private video or the saving are not yt-dlp's fault.
     private fun youtubeFailed(id: String, e: Throwable) {
         val why = e.message ?: e.javaClass.simpleName
-        val help = if (e is YtDlp.Failure && e.solver) R.string.youtube_solver else R.string.youtube_old
-        AlertDialog.Builder(this)
-            .setTitle(R.string.youtube_title)
-            .setMessage(getString(R.string.cannot_download, Youtube.watchUrl(id), why) + "\n\n" + getString(help))
-            .setPositiveButton(R.string.update_ytdlp) { _, _ -> updateYtDlp() }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        android.util.Log.w("Slowdown", "Open from YouTube failed: $why", e)
+        val update = e is YtDlp.Failure && e.update
+        val text = getString(R.string.cannot_download, Youtube.watchUrl(id), why)
+        val dialog = AlertDialog.Builder(this).setTitle(R.string.youtube_title)
+        if (update) {
+            val help = if ((e as YtDlp.Failure).solver) R.string.youtube_solver else R.string.youtube_old
+            dialog.setMessage(text + "\n\n" + getString(help))
+                .setPositiveButton(R.string.update_ytdlp) { _, _ -> updateYtDlp() }
+                .setNegativeButton(R.string.cancel, null)
+        } else {
+            dialog.setMessage(text).setPositiveButton(R.string.ok, null)
+        }
+        dialog.show()
     }
 
     // Menu > Update yt-dlp: to its newest stable release, from its own page on GitHub

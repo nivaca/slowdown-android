@@ -25,8 +25,9 @@ import java.util.zip.ZipFile
 
 class YtDlp(context: Context) {
 
-    /** yt-dlp could not do it (its message says why). SOLVER: YouTube's JavaScript challenge was not solved. */
-    class Failure(message: String, val solver: Boolean = false) : Exception(message)
+    /** It could not be done (the message says why). SOLVER: YouTube's JavaScript challenge was not solved;
+     * UPDATE: a newer yt-dlp may do it (yt-dlp failed, and not for the network or the video itself). */
+    class Failure(message: String, val solver: Boolean = false, val update: Boolean = false) : Exception(message)
 
     /** The download was stopped. */
     class Cancelled : Exception()
@@ -176,8 +177,9 @@ class YtDlp(context: Context) {
             folder.deleteRecursively()
             // (adb logcat -s Slowdown: lo que yt-dlp dijo, para saber qué falló)
             Log.w(TAG, "yt-dlp ended with status $status:\n" + tail.joinToString("\n"))
-            throw Failure(errors.lastOrNull() ?: last.ifEmpty { "yt-dlp ended with status $status" },
-                solver = Youtube.unsolved((errors + warnings).joinToString(" ")))
+            val message = errors.lastOrNull() ?: last.ifEmpty { "yt-dlp ended with status $status" }
+            val solver = Youtube.unsolved((errors + warnings).joinToString(" "))
+            throw Failure(message, solver = solver, update = solver || Youtube.updateMayHelp(message))
         }
         return file
     }
@@ -230,51 +232,69 @@ class YtDlp(context: Context) {
         private val DOWNLOADS = Environment.DIRECTORY_DOWNLOADS + "/Slowdown/"
 
         private fun audio() = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        private fun files() = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         private fun downloads() = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
-        /** The audio of video ID already downloaded (into Music/Slowdown, or Download/Slowdown if it was a
-         * video), if the app can still see it. */
+        /** The audio of video ID already downloaded (into Music/Slowdown, or Download/Slowdown), if the app can
+         * still see it. */
         fun downloaded(context: Context, id: String): Uri? {
-            for ((collection, folder) in listOf(audio() to FOLDER, downloads() to DOWNLOADS)) {
-                // («_» es comodín de LIKE, y las identidades lo tienen: el nombre se mira después)
-                context.contentResolver.query(collection,
-                    arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
-                    "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
-                    arrayOf(folder, "%[$id]%"), null)?.use { c ->
-                    while (c.moveToNext()) {
-                        if (Youtube.isDownloadOf(c.getString(1) ?: "", id))
-                            return ContentUris.withAppendedId(collection, c.getLong(0))
-                    }
+            // (la colección de todos los archivos ve lo guardado en cualquiera de las otras)
+            context.contentResolver.query(files(),
+                arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
+                // «_» es comodín de LIKE, y las identidades lo tienen: el nombre se mira después
+                "${MediaStore.MediaColumns.RELATIVE_PATH} IN (?, ?) AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
+                arrayOf(FOLDER, DOWNLOADS, "%[$id]%"), null)?.use { c ->
+                while (c.moveToNext()) {
+                    if (Youtube.isDownloadOf(c.getString(1) ?: "", id))
+                        return ContentUris.withAppendedId(files(), c.getLong(0))
                 }
             }
             return null
         }
 
-        /** Keep FILE (just downloaded) among the phone's audio, in Music/Slowdown (a video, in Download/Slowdown),
-         * delete it from the cache, and return its address. */
+        /** Keep FILE (just downloaded) in Music/Slowdown, delete it from the cache, and return its address.
+         * Android's media store takes only the types it knows into its audio: WebM (Opus), which it knows only as
+         * video, goes into the same folder through the collection of all files, and as a last resort into
+         * Download/Slowdown, which takes anything. Failure if none takes it. */
         fun keep(context: Context, file: File): Uri {
             val mime = Youtube.mimeOf(file.extension)
-            val inMusic = mime.startsWith("audio/")
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
-                put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, if (inMusic) FOLDER else DOWNLOADS)
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            val places = buildList {
+                if (mime.startsWith("audio/")) add(audio() to FOLDER)
+                add(files() to FOLDER)
+                add(downloads() to DOWNLOADS)
             }
             val resolver = context.contentResolver
-            val uri = resolver.insert(if (inMusic) audio() else downloads(), values)
-                ?: throw Failure("the phone did not let the audio be saved")
+            var why = ""
             try {
-                resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
-                    ?: throw Failure("the phone did not let the audio be saved")
-                resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
-            } catch (e: Exception) {
-                resolver.delete(uri, null, null)
-                throw e
+                for ((collection, folder) in places) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
+                        put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
+                        put(MediaStore.MediaColumns.IS_PENDING, 1)
+                    }
+                    // (un tipo que esa colección no admite: la siguiente)
+                    val uri = try {
+                        resolver.insert(collection, values)
+                    } catch (e: Exception) {
+                        why = e.message ?: e.javaClass.simpleName
+                        Log.w(TAG, "the media store did not take ${file.name} into $collection: $why")
+                        null
+                    } ?: continue
+                    try {
+                        resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+                            ?: throw Failure("the phone did not let the audio be saved")
+                        resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                    } catch (e: Exception) {
+                        resolver.delete(uri, null, null)
+                        throw e
+                    }
+                    return uri
+                }
             } finally {
                 file.parentFile?.deleteRecursively()
             }
-            return uri
+            throw Failure("the phone did not let the audio be saved ($why)")
         }
     }
 }

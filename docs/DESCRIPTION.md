@@ -457,13 +457,22 @@ locked, Android had taken the network away from the app, which was no
 longer in view, and yt-dlp could not find YouTube's address. The same
 happens when one goes back to the YouTube app during a download, so the
 download now runs with a foreground service of its own, whose notification
-shows how far it has gone.
+shows how far it has gone. The first video I tried came as AAC; the first
+ones tried afterwards came as Opus, in WebM, and failed after the download,
+because Android's media store refuses the type `audio/webm` and knows WebM
+only as video. So a WebM is kept in the same folder through the media
+store's collection of all files, as `video/webm`, with its name unchanged
+(as `audio/x-matroska` the store renamed it `.webm.mka`), and as a last
+resort in `Download/Slowdown`. The dialog of that failure had offered to
+update yt-dlp, which could not help; now it offers it only when yt-dlp
+failed for a reason a newer version may fix, not for the network, a
+private or removed video, or the saving.
 
 
 Testing
 -------
 
-There are 76 tests. Nine are programs in C++ that test the
+There are 77 tests. Nine are programs in C++ that test the
 engine compiled for the computer, run by CTest: the audio in memory (its
 chunks, reading across them, the peaks of the waveform), the renderer (the
 copy bit for bit at 1×; the length and the pitch of the stretched sound at
@@ -483,7 +492,7 @@ py-tuner's tests (open strings, a weak or missing fundamental, the
 inharmonicity, noise and silence without pitch, the notes of a melody
 tracked with one thread and with four, a note to a hundredth of a cent, a
 chord, the tone without clicks, and the tone sounding while the player is
-paused). Forty-seven tests in Kotlin, run on the JVM, check the
+paused). Forty-eight tests in Kotlin, run on the JVM, check the
 `.slx` (that one written by py-slowdown is read, that what is written is
 read back, the numbers written as Python writes them, the names of the
 files and how the right one is found, the whole file repeated), the
@@ -497,8 +506,8 @@ notes, the `<pitch>` of the `.slx`, compared with one written by
 py-slowdown 2.0, and Open from YouTube with the cases of py-slowdown's
 tests (the links of a video, of YouTube Music, of a list and with what
 YouTube adds, the arguments of yt-dlp, its lines of progress and of audio,
-the names of what it downloads, its versions) and the symbolic links of a
-zip. Twenty tests in Python
+the names of what it downloads, its versions, when updating it may help)
+and the symbolic links of a zip. Twenty tests in Python
 check the tools of the release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the three kinds at once, each
 test in a process of its own.
 

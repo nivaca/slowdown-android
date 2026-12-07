@@ -104,6 +104,16 @@ class YoutubeTest {
     }
 
     @Test
+    fun whenUpdatingYtDlpMayHelp() {
+        assertTrue(Youtube.updateMayHelp("[youtube] abc: Requested format is not available"))
+        assertTrue(Youtube.updateMayHelp("[youtube] abc: Unable to extract nsig function"))
+        assertFalse(Youtube.updateMayHelp("[youtube] abc: Unable to download API page: [Errno 7] No address associated with hostname"))
+        assertFalse(Youtube.updateMayHelp("[youtube] abc: Private video. Sign in if you've been granted access"))
+        assertFalse(Youtube.updateMayHelp("[youtube] abc: Video unavailable"))
+        assertFalse(Youtube.updateMayHelp("[youtube] abc: Sign in to confirm you’re not a bot"))
+    }
+
+    @Test
     fun whichVersionIsNewer() {
         assertTrue(Youtube.newer("2026.12.06", "2025.11.12"))
         assertTrue(Youtube.newer("2026.12.06.123456", "2026.12.06"))
@@ -113,7 +123,8 @@ class YoutubeTest {
 
     @Test
     fun theTypeOfADownload() {
-        assertEquals("audio/webm", Youtube.mimeOf("webm"))
+        // (Android refuses "audio/webm": WebM, even with only Opus in it, is video for its media store)
+        assertEquals("video/webm", Youtube.mimeOf("webm"))
         assertEquals("audio/mp4", Youtube.mimeOf("M4A"))
         assertEquals("video/mp4", Youtube.mimeOf("mp4"))
     }

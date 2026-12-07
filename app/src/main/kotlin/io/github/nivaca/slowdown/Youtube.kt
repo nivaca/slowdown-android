@@ -128,6 +128,16 @@ object Youtube {
      * solved: then only pictures are offered, or nothing. */
     fun unsolved(said: String): Boolean = said.lowercase().let { "challenge" in it || "only images" in it }
 
+    /** Whether a newer yt-dlp may get past the error MESSAGE: not when the network failed, nor when the video
+     * itself cannot be had (private, removed, for members, asking to sign in). */
+    fun updateMayHelp(message: String): Boolean {
+        val m = message.lowercase()
+        val notYtDlp = listOf("errno", "timed out", "network is unreachable", "temporary failure in name resolution",
+            "private video", "video unavailable", "has been removed", "members-only", "join this channel",
+            "sign in", "not available in your country", "premieres in", "live event will begin")
+        return notYtDlp.none { it in m }
+    }
+
     /** Whether version A of yt-dlp (as 2026.12.06, or 2026.12.06.123456 for a nightly) is newer than B. */
     fun newer(a: String, b: String): Boolean {
         val x = a.trim().split(".").map { it.toIntOrNull() ?: 0 }
@@ -140,10 +150,10 @@ object Youtube {
         return false
     }
 
-    /** The MIME type to keep a download with EXT (webm, m4a…) under: an audio one, or a video one when yt-dlp
-     * had to take the whole video. */
+    /** The MIME type to keep a download with EXT (webm, m4a…) under, as Android's media store knows them: WebM
+     * only as video, even with Opus alone in it ("audio/webm" is refused). */
     fun mimeOf(ext: String): String = when (ext.lowercase()) {
-        "webm", "weba" -> "audio/webm"
+        "webm", "weba" -> "video/webm"
         "m4a", "mp4a", "aac" -> "audio/mp4"
         "opus", "ogg", "oga" -> "audio/ogg"
         "mp3" -> "audio/mpeg"
