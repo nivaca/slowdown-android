@@ -222,4 +222,26 @@ The stretching is done by the Rubber Band Library, © Particular Programs Ltd. (
     <string name="size_normal">Normal</string>
     <string name="size_large">Large</string>
     <string name="size_larger">Larger</string>
+    <!-- Abrir de YouTube -->
+    <string name="open_youtube">Open from YouTube…</string>
+    <string name="youtube_title">Open from YouTube</string>
+    <string name="youtube_link">The link of a video on YouTube or YouTube Music (of a list, only its video):</string>
+    <string name="youtube_note">The audio is kept in Music/Slowdown as YouTube sends it (Opus or AAC), with yt-dlp %1$s. Download only what you may.</string>
+    <string name="download_open">Download and open</string>
+    <string name="not_youtube_link">This is not the link of a YouTube video</string>
+    <string name="clipboard_no_link">The clipboard holds no YouTube link</string>
+    <string name="no_link_shared">What was shared holds no YouTube link</string>
+    <string name="preparing_ytdlp">Preparing yt-dlp (only the first time)…</string>
+    <string name="downloading_youtube">Downloading from YouTube…</string>
+    <string name="downloading_title">Downloading %1$s…</string>
+    <string name="downloaded_youtube">Downloaded from YouTube (%1$s)</string>
+    <string name="cannot_download">Cannot download %1$s:\n%2$s</string>
+    <string name="youtube_old">YouTube changes often, and an old yt-dlp stops working: updating it may help.</string>
+    <string name="youtube_solver">yt-dlp could not solve YouTube\'s JavaScript challenge. Updating it may help.</string>
+    <string name="update_ytdlp">Update yt-dlp</string>
+    <string name="updating_ytdlp">Updating yt-dlp %1$s…</string>
+    <string name="ytdlp_updated">yt-dlp updated to %1$s</string>
+    <string name="ytdlp_newest">yt-dlp %1$s is the newest</string>
+    <string name="cannot_update_ytdlp">yt-dlp could not be updated: %1$s</string>
+    <string name="downloads_channel">Downloads from YouTube</string>
 </resources>

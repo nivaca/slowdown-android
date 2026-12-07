@@ -6,7 +6,7 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 1.9. Here I explain how it was made, in eleven stages.
+the current one is 1.9. Here I explain how it was made, in twelve stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
@@ -15,7 +15,10 @@ the GPL 3), which does the stretching; minimp3, by lieff (CC0); dr_flac and
 dr_wav, by David Reid (Unlicense or MIT No Attribution); the Kotlin
 standard library (Apache License 2.0); LLVM's libc++, linked into the
 engine (Apache License 2.0 with the LLVM exceptions); and the shapes of
-Google's Material Icons (Apache License 2.0). `docs/THIRD-PARTY.md` lists
+Google's Material Icons (Apache License 2.0). For Open from YouTube it
+carries yt-dlp (Unlicense), with the Python (PSF License) and the QuickJS
+(MIT) built for Android by youtubedl-android (GPL 3) and the libraries of
+that Python, under their own free licences. `docs/THIRD-PARTY.md` lists
 them, with the tools that build the app.
 
 Nicolas Vaughan is Associate Professor of Literature at the School of Arts
@@ -397,10 +400,70 @@ still served from Codeberg's pages, at
 APK there, so nothing changes for whoever added it to F-Droid.
 
 
+12. Open from YouTube
+---------------------
+
+After its version 2.1.2, py-slowdown learnt to open the audio of a YouTube
+video from its link: it runs yt-dlp, a program the user installs, and opens
+what it downloads. A phone
+has no yt-dlp, and I weighed three ways to have one. The extractor of
+NewPipe, a Java library, would have added about 3 MB, but it is another
+program than the desktop's, with its own failures. Handing the link to an
+app such as Seal, which carries yt-dlp, keeps Slowdown small, but then the
+file must be looked for and opened by hand. I chose to carry yt-dlp in the
+app, so that it behaves as on the desktop, though the APK grows from about
+2 MB to 21 MB.
+
+yt-dlp needs Python, and since late 2025 YouTube also asks it to solve a
+challenge in JavaScript. youtubedl-android, the library on which Seal is
+made, has both built for Android: Python 3.12, compiled by Termux with its
+libraries and OpenSSL, and QuickJS. Its own code would have brought
+AndroidX, Jackson and Apache Commons, which Slowdown does not use, so the
+build takes from its AAR only the three binaries, as native libraries of
+the APK. Android lets an app run programs only from the folder where it
+installs those libraries, so they are not compressed into the APK as the
+engine's library was. `YtDlp.kt` does what the library did: the first time
+it unpacks Python's zip into the app's folder, and the symbolic links of
+its libraries (`libz.so` is a link to `libz.so.1.3.1`) are read from the
+central directory of the zip, because Java's `ZipFile` does not tell them
+apart; then it runs the interpreter with the yt-dlp zipapp, giving it the
+place of its libraries, of its certificates and of QuickJS. yt-dlp itself
+is not the old one in the AAR: the build downloads its release 2026.12.06
+and refuses it if its SHA-256 is not the one written in the build, so that
+every build has the same bytes. Since YouTube changes often, the menu has
+Update yt-dlp, which lets yt-dlp replace itself with its newest release; a
+newer APK replaces it only with a newer one.
+
+The rest is py-slowdown's `youtube.py`, translated into `Youtube.kt`: the
+video in the link (also in the links of YouTube Music, of a list or with
+what YouTube adds after the video), the arguments, and the lines that
+yt-dlp prints for the app (the title, the audio, the progress and the
+file). The audio is downloaded into the cache and then kept through
+Android's media store in `Music/Slowdown`, where the phone's other players
+see it, and from where a video already downloaded is opened at once. On a
+phone a link is not dropped on a window but shared, so Slowdown is among
+the apps of Share for text, and takes the YouTube link out of what is
+shared. The account of py-slowdown, read from a browser's cookies, has no
+counterpart on the phone, and was left out. This is the first thing for
+which Slowdown goes online, and the app now asks for the permission.
+
+On Android's emulator the whole path ran up to yt-dlp: the share, the
+unpacking with its links, and the dialog of a failure. There Python itself
+failed, because the emulator runs ARM programs through a translator, which
+reads the library path that Python needs and tries to load those ARM
+libraries itself. A phone has no translator, so the download had to be
+tried on the phone. There it ran, but first it failed: with the screen
+locked, Android had taken the network away from the app, which was no
+longer in view, and yt-dlp could not find YouTube's address. The same
+happens when one goes back to the YouTube app during a download, so the
+download now runs with a foreground service of its own, whose notification
+shows how far it has gone.
+
+
 Testing
 -------
 
-There are 66 tests. Nine are programs in C++ that test the
+There are 76 tests. Nine are programs in C++ that test the
 engine compiled for the computer, run by CTest: the audio in memory (its
 chunks, reading across them, the peaks of the waveform), the renderer (the
 copy bit for bit at 1×; the length and the pitch of the stretched sound at
@@ -420,7 +483,7 @@ py-tuner's tests (open strings, a weak or missing fundamental, the
 inharmonicity, noise and silence without pitch, the notes of a melody
 tracked with one thread and with four, a note to a hundredth of a cent, a
 chord, the tone without clicks, and the tone sounding while the player is
-paused). Thirty-seven tests in Kotlin, run on the JVM, check the
+paused). Forty-seven tests in Kotlin, run on the JVM, check the
 `.slx` (that one written by py-slowdown is read, that what is written is
 read back, the numbers written as Python writes them, the names of the
 files and how the right one is found, the whole file repeated), the
@@ -430,8 +493,12 @@ agree, how their texts are fitted to the screen, the `.slx` in any folder,
 the rules of the count-in and its bars and beats, the equalizer's curve,
 its presets and its place in the `.slx`, the
 recent recordings, where a pause goes back to, the names and cents of the
-notes, and the `<pitch>` of the `.slx`, compared with one written by
-py-slowdown 2.0. Twenty tests in Python
+notes, the `<pitch>` of the `.slx`, compared with one written by
+py-slowdown 2.0, and Open from YouTube with the cases of py-slowdown's
+tests (the links of a video, of YouTube Music, of a list and with what
+YouTube adds, the arguments of yt-dlp, its lines of progress and of audio,
+the names of what it downloads, its versions) and the symbolic links of a
+zip. Twenty tests in Python
 check the tools of the release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the three kinds at once, each
 test in a process of its own.
 
@@ -458,10 +525,14 @@ The notes of stage 9 were checked by their tests and by the `.slx` of
 py-slowdown; on the phone they are still to be tried. The three sizes of
 stage 10 were looked at on the emulator, with the width of the phone (411
 dp): every row fits, and at Larger the knobs of the row of the speed are
-narrowed a little.
+narrowed a little. Open from YouTube was tried on the Moto g55: a link
+shared to the app was downloaded and opened, with the screen locked, which
+showed that Android had cut the app's network while it was not in view
+until the download got a service of its own; the same video shared again,
+with a list, opened at once from `Music/Slowdown`.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
-documentation, Slowdown has 115 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 15,150 lines:
-4,130 of C++ in the engine, 4,920 of Kotlin in the window, 2,360 in the
+documentation, Slowdown has 119 files of its own (code, layouts, texts,
+build files, the store texts, tests and tools) with about 16,270 lines:
+4,130 of C++ in the engine, 5,730 of Kotlin in the window, 2,530 in the
 tests and 1,630 in the tools.

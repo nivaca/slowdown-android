@@ -40,6 +40,18 @@ What it does
   the rest by the codecs of Android, which are slower (about ten times real
   time), so their waveform fills in for a few seconds while they already
   play. Files with more than two channels are mixed down to stereo.
+- Opens the audio of a video on YouTube or YouTube Music from its link, as
+  py-slowdown's Open from YouTube: Share in the YouTube app (or the
+  browser) and choose Slowdown, or menu > Open from YouTube, which takes the
+  link copied. A link of a list opens only its video. The audio is
+  downloaded by [yt-dlp](https://github.com/yt-dlp/yt-dlp), which the app
+  carries with a Python and QuickJS to run it, and kept as YouTube sends it
+  (Opus or AAC) in the phone's `Music/Slowdown`, named after the video's
+  title and id; a video already there opens at once. YouTube changes often,
+  and an old yt-dlp stops working: menu > Update yt-dlp updates it. This is
+  the only thing for which the app goes online; there is no account
+  (py-slowdown's, read from a browser, has no counterpart on the phone).
+  Download only what you may.
 - The window is laid out as that of py-slowdown, and drawn with its colours
   (light or dark, as the phone is set): the waveform, darker where it has
   played, with the position in red and the bookmarks in orange; under it the
@@ -99,7 +111,8 @@ What it does
   that each one is beside its recording and travels with it to the
   computer and back.
 - A keyboard or a foot pedal that sends keys works with the keys of
-  py-slowdown (Space, Shift+Space, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K, P, R, [ ], Ctrl+Shift+N…), and
+  py-slowdown (Space, Shift+Space, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K, P, R, [ ], Ctrl+Shift+N,
+  Ctrl+V for the YouTube link copied, Ctrl+Shift+O…), and
   the play button of headphones plays and pauses.
 - Interface in English and in Spanish, as the phone is set.
 - Plays on with the screen off, or with another app in front, with a media
@@ -146,6 +159,11 @@ With the phone connected and USB debugging on:
 
     ./gradlew installDebug
     adb shell am start -n io.github.nivaca.slowdown/.MainActivity
+
+The build downloads, besides Gradle's own libraries, the AAR of
+youtubedl-android 0.18.1 from Maven Central (only its Python and QuickJS
+go into the APK) and yt-dlp 2026.12.06 from its releases on GitHub,
+checked against its SHA-256; both stay in Gradle's cache and in `build/`.
 
 `tools/test.sh` runs all the tests, in parallel: those of the engine,
 compiled for the computer, and those of the Kotlin code, on the JVM.

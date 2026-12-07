@@ -16,6 +16,7 @@ package io.github.nivaca.slowdown
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -29,6 +30,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.text.SpannableString
 import android.text.Spanned
@@ -165,17 +167,22 @@ class MainActivity : Activity(), WaveformView.Listener {
         Engine.setQuality(prefs.getInt("quality", Engine.QUALITY_HIGH))
         val incoming = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data
         val last = prefs.getString("last", null)?.let(Uri::parse)
+        // (con un enlace compartido no se reabre lo último: se abrirá lo de YouTube)
+        val sharing = state == null && intent?.action == Intent.ACTION_SEND
         when {
             incoming != null && incoming != uri -> open(incoming)
             // Lo que ya suena (la ventana se cerró y vuelve): se muestra, sin abrirlo otra vez
             loaded && Engine.duration() > 0 -> attach()
-            last != null && hasPermission(last) -> open(last)
+            last != null && hasPermission(last) && !sharing -> open(last)
             else -> showEmpty()
         }
+        // (un enlace compartido desde la app de YouTube, o desde el navegador: se descarga y se abre)
+        if (state == null) shared(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (shared(intent)) return
         if (intent.action == Intent.ACTION_VIEW) intent.data?.let { open(it) }
     }
 
@@ -301,6 +308,10 @@ class MainActivity : Activity(), WaveformView.Listener {
     override fun onDestroy() {
         super.onDestroy()
         if (tracking) Engine.trackCancel()  // (lo seguido llegaría a esta ventana, que ya no está)
+        if (fetching) {
+            ytdlp.stop()  // (y lo descargado también)
+            DownloadService.stop(this)
+        }
         if (Playback.toneShown === toneShown) Playback.toneShown = null
         if (isFinishing && !Engine.playing()) {
             save()
@@ -648,8 +659,10 @@ class MainActivity : Activity(), WaveformView.Listener {
 
     // --- abrir y cerrar
 
+    // (lo descargado de YouTube está en MediaStore, y la app que lo guardó lo lee sin permiso aparte)
     private fun hasPermission(uri: Uri) =
-        uri.scheme == "file" || contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+        uri.scheme == "file" || uri.authority == MediaStore.AUTHORITY ||
+            contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
 
     private fun pick() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -711,6 +724,194 @@ class MainActivity : Activity(), WaveformView.Listener {
         } catch (_: Exception) {
         }
         return Source(uri.toString(), name, size)
+    }
+
+    // --- abrir de YouTube, como Archivo > Abrir de YouTube de py-slowdown: yt-dlp, que va en el APK, descarga el
+    // audio a Música/Slowdown, y se abre
+
+    private val ytdlp by lazy { YtDlp(this) }
+    private var fetching = false  // si yt-dlp descarga (o se pone al día) ahora
+
+    // The YouTube link copied, or "" if the clipboard holds none
+    private fun clipboardLink(): String {
+        val clip = (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).primaryClip ?: return ""
+        if (clip.itemCount == 0) return ""
+        return Youtube.linkIn(clip.getItemAt(0).coerceToText(this)?.toString() ?: "") ?: ""
+    }
+
+    // Lo que otra app comparte (ACTION_SEND): si trae el enlace de un video de YouTube, se abre; si no, se dice
+    private fun shared(intent: Intent?): Boolean {
+        if (intent?.action != Intent.ACTION_SEND) return false
+        val id = Youtube.linkIn(intent.getStringExtra(Intent.EXTRA_TEXT) ?: "")?.let(Youtube::videoId)
+        if (id != null) openYoutube(id)
+        else Toast.makeText(this, R.string.no_link_shared, Toast.LENGTH_LONG).show()
+        return true
+    }
+
+    // Menu > Open from YouTube: the link (the one copied, if any), and where the audio goes
+    private fun askYoutube() {
+        if (fetching) return
+        val field = EditText(this).apply {
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            hint = "https://www.youtube.com/watch?v=…"
+            setText(clipboardLink())
+        }
+        val label = TextView(this).apply { text = getString(R.string.youtube_link) }
+        val note = TextView(this).apply {
+            text = getString(R.string.youtube_note, ytdlp.version)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(0, dp(8), 0, 0)
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(12), dp(24), 0)
+            addView(label)
+            addView(field)
+            addView(note)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.youtube_title)
+            .setView(box)
+            .setPositiveButton(R.string.download_open, null)
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.update_ytdlp) { _, _ -> updateYtDlp() }
+            .show()
+        // (un enlace que no sirve deja el diálogo abierto, con el error en el campo)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val id = Youtube.videoId(field.text.toString())
+            if (id == null) {
+                field.error = getString(R.string.not_youtube_link)
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            openYoutube(id)
+        }
+    }
+
+    // Ctrl+V: el video cuyo enlace está copiado, sin el diálogo
+    private fun pasteLink() {
+        val id = Youtube.videoId(clipboardLink())
+        if (id == null) Toast.makeText(this, R.string.clipboard_no_link, Toast.LENGTH_SHORT).show()
+        else openYoutube(id)
+    }
+
+    // Una ventanita con su barra, mientras yt-dlp trabaja; Cancelar lo detiene
+    private fun youtubeProgress(text: String): Triple<AlertDialog, android.widget.ProgressBar, TextView> {
+        val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            isIndeterminate = true
+        }
+        val line = TextView(this).apply {
+            this.text = text
+            maxLines = 3
+            setPadding(0, 0, 0, dp(8))
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(16), dp(24), dp(8))
+            addView(line)
+            addView(bar)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.youtube_title)
+            .setView(box)
+            .setCancelable(false)
+            .setNegativeButton(R.string.cancel) { _, _ -> ytdlp.stop() }
+            .show()
+        return Triple(dialog, bar, line)
+    }
+
+    /** Open the audio of the YouTube video ID: the one already in Music/Slowdown, or downloaded now. */
+    private fun openYoutube(id: String) {
+        if (fetching) return
+        YtDlp.downloaded(this, id)?.let {
+            open(it)
+            return
+        }
+        fetching = true
+        ytdlp.begin()
+        val first = ytdlp.needsPreparing()
+        val (dialog, bar, line) = youtubeProgress(getString(if (first) R.string.preparing_ytdlp else R.string.downloading_youtube))
+        // (con el servicio, la descarga sigue aunque se vuelva a YouTube o se apague la pantalla)
+        DownloadService.start(this, line.text.toString())
+        var audio = ""
+        var shown = -1  // (la notificación cambia con cada milésima entera, no con cada línea)
+        thread(name = "youtube") {
+            val result = runCatching {
+                if (first) {
+                    ytdlp.prepare()
+                    handler.post {
+                        line.text = getString(R.string.downloading_youtube)
+                        if (fetching) DownloadService.update(this, line.text.toString(), null)
+                    }
+                }
+                val file = ytdlp.download(id,
+                    progress = { share ->
+                        handler.post {
+                            bar.isIndeterminate = false
+                            bar.progress = (share * 1000).toInt()
+                            if (fetching && bar.progress / 10 != shown) {
+                                shown = bar.progress / 10
+                                DownloadService.update(this, line.text.toString(), share)
+                            }
+                        }
+                    },
+                    titled = { title -> handler.post { line.text = getString(R.string.downloading_title, title) } },
+                    heard = { audio = it })
+                YtDlp.keep(this, file)
+            }
+            handler.post {
+                fetching = false
+                DownloadService.stop(this)
+                if (isDestroyed) return@post
+                dialog.dismiss()
+                result.onSuccess { uri ->
+                    open(uri)
+                    if (audio.isNotEmpty()) Toast.makeText(this, getString(R.string.downloaded_youtube, audio), Toast.LENGTH_LONG).show()
+                }
+                result.onFailure { e -> if (e !is YtDlp.Cancelled) youtubeFailed(id, e) }
+            }
+        }
+    }
+
+    // What went wrong, and what may help: yt-dlp updated (YouTube changes often)
+    private fun youtubeFailed(id: String, e: Throwable) {
+        val why = e.message ?: e.javaClass.simpleName
+        val help = if (e is YtDlp.Failure && e.solver) R.string.youtube_solver else R.string.youtube_old
+        AlertDialog.Builder(this)
+            .setTitle(R.string.youtube_title)
+            .setMessage(getString(R.string.cannot_download, Youtube.watchUrl(id), why) + "\n\n" + getString(help))
+            .setPositiveButton(R.string.update_ytdlp) { _, _ -> updateYtDlp() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    // Menu > Update yt-dlp: to its newest stable release, from its own page on GitHub
+    private fun updateYtDlp() {
+        if (fetching) return
+        fetching = true
+        ytdlp.begin()
+        val before = ytdlp.version
+        val (dialog, _, line) = youtubeProgress(getString(R.string.updating_ytdlp, before))
+        DownloadService.start(this, line.text.toString())
+        thread(name = "yt-dlp update") {
+            val result = runCatching { ytdlp.update() }
+            handler.post {
+                fetching = false
+                DownloadService.stop(this)
+                if (isDestroyed) return@post
+                dialog.dismiss()
+                result.onSuccess { now ->
+                    val text = if (now == before) getString(R.string.ytdlp_newest, now) else getString(R.string.ytdlp_updated, now)
+                    Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+                }
+                result.onFailure { e ->
+                    if (e !is YtDlp.Cancelled) Toast.makeText(this, getString(R.string.cannot_update_ytdlp,
+                        e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     // OVERRIDE: lo que se toma en lugar del .slx (de otro .slx), y se guarda luego en
@@ -2100,6 +2301,8 @@ class MainActivity : Activity(), WaveformView.Listener {
                 showPlaying()
             }
             R.id.open -> pick()
+            R.id.open_youtube -> askYoutube()
+            R.id.update_ytdlp -> updateYtDlp()
             R.id.formants -> {
                 session.formants = !session.formants
                 Engine.setFormants(session.formants)
@@ -2326,6 +2529,15 @@ class MainActivity : Activity(), WaveformView.Listener {
     // --- el teclado (también un pedal que manda teclas) y los botones de los auriculares
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        // Con un teclado, como en py-slowdown: Ctrl+V abre el enlace de YouTube copiado, Ctrl+Shift+O pide uno
+        if (event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_V) {
+            pasteLink()
+            return true
+        }
+        if (event.isCtrlPressed && event.isShiftPressed && keyCode == KeyEvent.KEYCODE_O) {
+            askYoutube()
+            return true
+        }
         if (!loaded) return super.onKeyDown(keyCode, event)
         val shift = event.isShiftPressed
         val ctrl = event.isCtrlPressed

@@ -16,7 +16,12 @@ versión posterior», y por eso se usa aquí bajo la GPL 3. El software bajo
 la Licencia Apache 2.0 puede combinarse con un programa bajo la GPL 3 (no
 con uno solo bajo la GPL 2). minimp3 está dedicado al dominio público
 (CC0), y dr_flac y dr_wav pueden tomarse bajo cualquiera de sus dos
-licencias (Unlicense o MIT sin atribución).
+licencias (Unlicense o MIT sin atribución). Lo que lleva Abrir de YouTube
+(más abajo) añade la licencia de la Python Software Foundation, la Licencia
+Pública de Mozilla 2.0 (la de los certificados) y dos compilaciones tomadas
+de youtubedl-android, que está bajo la GPL 3 sola: por eso el APK entero
+queda bajo la GPL 3, mientras que el código propio de Slowdown sigue bajo
+la GPL 3 o posterior.
 
 
 Lo que lleva el APK
@@ -49,7 +54,60 @@ La aplicación no usa ninguna otra biblioteca: la ventana se hace con los
 controles de Android, el sonido sale por AAudio de Android, y los formatos
 que la aplicación no lee por sí misma (AAC, Opus, Vorbis, el sonido de un
 video) los decodifican los códecs de Android. Esos son del sistema del
-teléfono, no del APK.
+teléfono, no del APK. La única excepción es Abrir de YouTube, que sigue.
+
+
+Lo que lleva Abrir de YouTube
+-----------------------------
+
+Abrir de YouTube descarga el audio de un video con
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), como py-slowdown en el
+escritorio. Allí yt-dlp es un programa aparte, que el usuario instala; un
+teléfono no lo tiene, así que el APK lo lleva, con un Python que lo corre y
+QuickJS para resolver el acertijo en JavaScript de YouTube. Python y QuickJS
+son las compilaciones de
+[youtubedl-android](https://github.com/JunkFood02/youtubedl-android)
+0.18.1: la compilación toma de su AAR, en Maven Central, solo tres archivos
+(`libpython.so`, el intérprete; `libpython.zip.so`, su biblioteca, con lo
+que necesita; `libqjs.so`), no su código en Kotlin. Su Python lo compiló
+para Android [Termux](https://github.com/termux/termux-packages) (sus
+guiones de compilación, bajo Apache-2.0). yt-dlp es el zipapp de su versión
+2026.12.06, que la compilación descarga y comprueba con su SHA-256; luego la
+aplicación puede ponerlo al día (menú > Poner al día yt-dlp), y yt-dlp
+comprueba lo que descarga. Nada de este código se cambió; el código propio
+de Slowdown para esto (`Youtube.kt`, `YtDlp.kt`) traduce `youtube.py` de
+py-slowdown.
+
+| Software | Versión | Licencia | Derechos | Qué hace aquí |
+|---|---|---|---|---|
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 2026.12.06 | Unlicense | Los colaboradores de yt-dlp | Descarga el audio del video |
+| [yt-dlp-ejs](https://github.com/yt-dlp/ejs), dentro de yt-dlp, con [astring](https://github.com/davidbonnet/astring) 1.9.0 y [meriyah](https://github.com/meriyah/meriyah) 7.4.2 | 0.9.0 | Unlicense AND MIT AND ISC | Los colaboradores de yt-dlp; © 2015 David Bonnet; © 2019 KFlash y otros | Resuelve el acertijo en JavaScript de YouTube, corrido por QuickJS |
+| [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) | 0.18.1 | GPL-3.0-only | yausername, JunkFood02 y colaboradores | Sus compilaciones de Python y QuickJS para Android (su código no se usa) |
+| [Python](https://www.python.org) | 3.12.11 | PSF-2.0 | © 2001–2025 Python Software Foundation | Corre yt-dlp |
+| [QuickJS](https://bellard.org/quickjs/) | 2025-04-26 | MIT | © 2017–2025 Fabrice Bellard y Charlie Gordon | El entorno de JavaScript de yt-dlp |
+| [OpenSSL](https://www.openssl.org) | 3.5.2 | Apache-2.0 | © 1998–2025 The OpenSSL Project Authors | TLS y resúmenes de Python |
+| [SQLite](https://sqlite.org) | 3.50.4 | blessing (dominio público) | D. Richard Hipp y otros | `sqlite3` de Python, que yt-dlp carga |
+| [zlib](https://zlib.net) | 1.3.1 | Zlib | © 1995–2024 Jean-loup Gailly y Mark Adler | Compresión, en Python |
+| [bzip2](https://sourceware.org/bzip2/) | 1.0.8 | bzip2-1.0.6 | © 1996–2019 Julian Seward | Compresión, en Python |
+| [XZ Utils](https://tukaani.org/xz/) (liblzma) | 5.8.1 | 0BSD | Lasse Collin y otros | Compresión, en Python |
+| [libffi](https://sourceware.org/libffi/) | | MIT | © 1996–2025 Anthony Green, Red Hat, Inc. y otros | `ctypes` de Python |
+| [Expat](https://libexpat.github.io) | | MIT | © 1997–2000 Thai Open Source Software Center Ltd y Clark Cooper; © 2001–2025 los mantenedores de Expat | El lector de XML de Python |
+| [ncurses](https://invisible-island.net/ncurses/) | 6.5 | MIT (al estilo X11) | © 2018–2024 Thomas E. Dickey; © 1998–2017 Free Software Foundation, Inc. | Parte de la compilación de Python (la terminal; aquí no se usa) |
+| [GNU Readline](https://tiswww.case.edu/php/chet/readline/rltop.html) | 8.3 | GPL-3.0-or-later | © 1987–2025 Free Software Foundation, Inc. | Parte de la compilación de Python (aquí no se usa) |
+| [GNU dbm](https://www.gnu.org.ua/software/gdbm/) (gdbm) | | GPL-3.0-or-later | © 1990–2025 Free Software Foundation, Inc. | Parte de la compilación de Python (aquí no se usa) |
+| libcrypt (Termux) | | BSD-2-Clause | Termux | Parte de la compilación de Python |
+| [libandroid-support](https://github.com/termux/libandroid-support) (Termux) | | Apache-2.0 AND MIT | Termux y colaboradores | Lo que le falta a la biblioteca de C de Android, para Python |
+| libandroid-posix-semaphore (Termux) | | MIT | Termux | Semáforos POSIX, para Python |
+| [mutagen](https://github.com/quodlibet/mutagen) | 1.47.0 | GPL-2.0-or-later | © 2005 Michael Urman, Joe Wreschnig, Christoph Reiter y otros | Viene con el Python de youtubedl-android (yt-dlp lo usa para escribir etiquetas, que Slowdown no pide) |
+| [PyCryptodome](https://www.pycryptodome.org) (pycryptodomex) | 3.23.0 | BSD-2-Clause (en parte, de dominio público) | Helder Eijs y otros | Viene con el Python de youtubedl-android (yt-dlp lo usa en algunos sitios) |
+| [Certificados de las autoridades](https://wiki.mozilla.org/CA) (CA certificates), los de Mozilla | | MPL-2.0 | Mozilla Foundation | Las autoridades en que confía el TLS de Python |
+
+La biblioteca de C++ que hay dentro de `libpython.zip.so` es libc++ de
+LLVM (en la lista de arriba), tal como la compila el NDK de Android r28.
+
+Es la única parte de Slowdown que se conecta a internet, y solo al usar
+Abrir de YouTube o Poner al día yt-dlp: la aplicación pide el permiso
+INTERNET de Android solo para eso.
 
 
 De dónde viene el análisis de las notas

@@ -41,6 +41,19 @@ Qué hace
   veces el tiempo real), de modo que su onda se completa en unos segundos
   mientras ya suena. Los archivos de más de dos canales se mezclan en
   estéreo.
+- Abre el audio de un video de YouTube o de YouTube Music desde su enlace,
+  como Abrir de YouTube de py-slowdown: Compartir en la app de YouTube (o en
+  el navegador) y elegir Slowdown, o menú > Abrir de YouTube, que toma el
+  enlace copiado. De una lista abre solo su video. El audio lo descarga
+  [yt-dlp](https://github.com/yt-dlp/yt-dlp), que la aplicación lleva con
+  un Python y QuickJS para correrlo, y se guarda tal como lo manda YouTube
+  (Opus o AAC) en `Music/Slowdown` del teléfono, con el título y la
+  identidad del video en el nombre; un video que ya está allí se abre de
+  inmediato. YouTube cambia a menudo, y un yt-dlp viejo deja de funcionar:
+  menú > Poner al día yt-dlp lo actualiza. Es lo único para lo que la
+  aplicación se conecta a internet; no hay cuenta (la de py-slowdown, leída
+  de un navegador, no tiene equivalente en el teléfono). Descargue solo lo
+  que tenga derecho a descargar.
 - La ventana está ordenada como la de py-slowdown, y dibujada con sus colores
   (claros u oscuros, según el teléfono): la onda, más oscura donde ya sonó,
   con la posición en rojo y los marcadores en naranja; debajo, los botones de
@@ -103,7 +116,8 @@ Qué hace
   para que cada uno quede junto a su grabación y viaje con ella al
   ordenador y de vuelta.
 - Un teclado, o un pedal que mande teclas, funciona con las teclas de
-  py-slowdown (Espacio, Mayús+Espacio, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K, P, R, [ ], Ctrl+Mayús+N…), y
+  py-slowdown (Espacio, Mayús+Espacio, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K, P, R, [ ], Ctrl+Mayús+N,
+  Ctrl+V para el enlace de YouTube copiado, Ctrl+Mayús+O…), y
   el botón de los auriculares toca y pausa.
 - Interfaz en inglés y en español, según el idioma del teléfono.
 - Sigue sonando con la pantalla apagada, o con otra aplicación delante, con
@@ -151,6 +165,11 @@ Con el teléfono conectado y la depuración por USB activada:
 
     ./gradlew installDebug
     adb shell am start -n io.github.nivaca.slowdown/.MainActivity
+
+La compilación descarga, además de las bibliotecas de Gradle, el AAR de
+youtubedl-android 0.18.1 de Maven Central (del que solo entran al APK su
+Python y su QuickJS) y yt-dlp 2026.12.06 de sus versiones en GitHub,
+comprobado con su SHA-256; ambos quedan en la caché de Gradle y en `build/`.
 
 `tools/test.sh` corre todas las pruebas, en paralelo: las del motor,
 compiladas para el ordenador, y las del código en Kotlin, en la JVM.

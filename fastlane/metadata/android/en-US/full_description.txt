@@ -6,6 +6,7 @@
 <li>Repeats a selection without a gap (hold a finger on the waveform and drag, or A and B), or the whole file; selections can be kept as loops with a name.</li>
 <li>Bookmarks, with names, drawn on the waveform; they can be exported as text.</li>
 <li>The note of a passage, with its cents and its spectrum; its pitch followed note by note, drawn over the waveform; and a reference tone (a note or a chord) that sounds with the recording or alone.</li>
+<li>The audio of a YouTube video from its link: share it from the YouTube app to Slowdown, and yt-dlp, which the app carries, downloads it into Music/Slowdown and opens it.</li>
 <li>The waveform, darker where it has played; a tap goes there, a pinch zooms.</li>
 <li>Knobs for the speed, the pitch and the volume, with a Boost for quiet recordings.</li>
 <li>Reads MP3, FLAC, WAV and AIFF by itself, and AAC, Opus, Ogg and the sound of videos with Android's codecs.</li>
@@ -14,4 +15,4 @@
 <li>English and Spanish.</li>
 </ul>
 
-<p>No trackers, no ads, no Internet. Free software, under the GNU General Public License, version 3 or later. It carries the Rubber Band Library (GPL-2.0-or-later), minimp3 (CC0-1.0), dr_flac and dr_wav (Unlicense or MIT-0), the Kotlin standard library (Apache-2.0) and LLVM's libc++ (Apache-2.0 with the LLVM exception); their licences are in the app, under Licences.</p>
+<p>No trackers, no ads; it goes online only to download from YouTube. Free software, under the GNU General Public License, version 3 or later. It carries the Rubber Band Library (GPL-2.0-or-later), minimp3 (CC0-1.0), dr_flac and dr_wav (Unlicense or MIT-0), the Kotlin standard library (Apache-2.0), LLVM's libc++ (Apache-2.0 with the LLVM exception), and for YouTube yt-dlp (Unlicense) with Python (PSF-2.0) and QuickJS (MIT), built by youtubedl-android (GPL-3.0); their licences are in the app, under Licences.</p>

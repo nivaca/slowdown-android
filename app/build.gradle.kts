@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import java.net.URI
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -72,6 +74,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    packaging {
+        jniLibs {
+            // Python y QuickJS se ejecutan como programas, así que sus archivos deben quedar en el disco, en
+            // nativeLibraryDir, y no solo dentro del APK
+            useLegacyPackaging = true
+            // (libpython.zip.so es un zip, no una biblioteca: no hay nada que quitarle)
+            keepDebugSymbols += listOf("**/libpython.so", "**/libpython.zip.so", "**/libqjs.so")
+        }
+    }
+
     testOptions {
         unitTests.all {
             it.maxParallelForks = Runtime.getRuntime().availableProcessors()
@@ -79,8 +91,79 @@ android {
     }
 }
 
+// Abrir de YouTube corre yt-dlp, un programa en Python. Python para Android (3.12, compilado por Termux, con
+// sus bibliotecas y sus certificados) y QuickJS, que resuelve el acertijo en JavaScript de YouTube, vienen de
+// youtubedl-android: de su AAR se toman solo esos binarios, no su código (que traería AndroidX, Jackson y
+// Apache Commons); YtDlp.kt los corre.
+val youtubedl: Configuration by configurations.creating { isTransitive = false }
+
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    youtubedl("io.github.junkfood02.youtubedl-android:library:0.18.1@aar")
+}
+
+// yt-dlp itself: the zipapp of a fixed release, checked against its SHA-256 (the one of its SHA2-256SUMS), so
+// that every build carries the same bytes. The app can update it later (menu > Update yt-dlp).
+val YT_DLP_VERSION = "2026.12.06"
+val YT_DLP_SHA256 = "72dc239eb5d7706361f166198753981d5353ef2d44672d0a5034a57ce595b26d"
+
+// Los binarios de arm64 del AAR, como bibliotecas nativas del APK: Android las deja en nativeLibraryDir, la
+// única carpeta de la que una app puede ejecutar programas.
+abstract class UnpackYoutubedl : DefaultTask() {
+    @get:InputFiles abstract val archive: ConfigurableFileCollection
+    @get:OutputDirectory abstract val output: DirectoryProperty
+    @get:Inject abstract val files: FileSystemOperations
+    @get:Inject abstract val archives: ArchiveOperations
+
+    @TaskAction
+    fun unpack() {
+        files.sync {
+            from(archives.zipTree(archive.singleFile)) {
+                include("jni/arm64-v8a/libpython.so", "jni/arm64-v8a/libpython.zip.so", "jni/arm64-v8a/libqjs.so")
+                eachFile { path = "arm64-v8a/$name" }
+            }
+            includeEmptyDirs = false
+            into(output)
+        }
+    }
+}
+
+// The yt-dlp zipapp, fetched once (kept in build/) and refused if its SHA-256 is not the one expected
+abstract class FetchYtDlp : DefaultTask() {
+    @get:Input abstract val version: Property<String>
+    @get:Input abstract val sha256: Property<String>
+    @get:OutputDirectory abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun fetch() {
+        val folder = output.get().asFile
+        val target = File(folder, "yt-dlp")
+        fun digest(f: File) = MessageDigest.getInstance("SHA-256").digest(f.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        if (!target.isFile || digest(target) != sha256.get()) {
+            val url = "https://github.com/yt-dlp/yt-dlp/releases/download/${version.get()}/yt-dlp"
+            val part = File(folder, "yt-dlp.part")
+            URI(url).toURL().openStream().use { input -> part.outputStream().use { input.copyTo(it) } }
+            val found = digest(part)
+            if (found != sha256.get()) {
+                part.delete()
+                throw GradleException("yt-dlp ${version.get()} from $url has SHA-256 $found, not ${sha256.get()}")
+            }
+            part.renameTo(target)
+        }
+        // (la versión que trae el APK, para no cambiar por ella una más nueva que la app ya bajó)
+        File(folder, "yt-dlp.version").writeText(version.get())
+    }
+}
+
+val unpackYoutubedl = tasks.register<UnpackYoutubedl>("unpackYoutubedl") {
+    archive.from(youtubedl)
+    output.set(layout.buildDirectory.dir("generated/youtubedl/jniLibs"))
+}
+val fetchYtDlp = tasks.register<FetchYtDlp>("fetchYtDlp") {
+    version.set(YT_DLP_VERSION)
+    sha256.set(YT_DLP_SHA256)
+    output.set(layout.buildDirectory.dir("generated/youtubedl/assets"))
 }
 
 // Los textos de las licencias (LICENSES/) van también dentro del APK, como sus assets: la GPL y la licencia
@@ -88,6 +171,8 @@ dependencies {
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addStaticSourceDirectory(rootProject.file("LICENSES").path)
+        variant.sources.assets?.addGeneratedSourceDirectory(fetchYtDlp, FetchYtDlp::output)
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(unpackYoutubedl, UnpackYoutubedl::output)
     }
 }
 

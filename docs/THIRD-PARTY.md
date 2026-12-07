@@ -15,7 +15,11 @@ version", and so is used here under the GPL 3. Software under the Apache
 License 2.0 may be combined with a program under the GPL 3 (not with one
 under the GPL 2 only). minimp3 is dedicated to the public domain (CC0), and
 dr_flac and dr_wav may be taken under either of their two licences
-(Unlicense or MIT No Attribution).
+(Unlicense or MIT No Attribution). What Open from YouTube carries (below)
+adds the Python Software Foundation License, the Mozilla Public Licence 2.0
+(of the certificates), and two builds taken from youtubedl-android, which
+is under the GPL 3 only: the APK as a whole is therefore under the GPL 3,
+while Slowdown's own code stays under the GPL 3 or later.
 
 
 What the APK carries
@@ -48,7 +52,58 @@ The app uses no other library: the window is made with Android's own
 widgets, the sound goes out through Android's AAudio, and the formats that
 the app does not read itself (AAC, Opus, Vorbis, the sound of a video) are
 decoded by Android's codecs. These belong to the phone's system, not to the
-APK.
+APK. The one exception is Open from YouTube, which follows.
+
+
+What Open from YouTube carries
+------------------------------
+
+Open from YouTube downloads the audio of a video with
+[yt-dlp](https://github.com/yt-dlp/yt-dlp), as py-slowdown does on the
+desktop. There yt-dlp is a separate program that the user installs; a phone
+has none, so the APK carries it, with a Python to run it and QuickJS to
+solve YouTube's JavaScript challenge. Python and QuickJS are the builds of
+[youtubedl-android](https://github.com/JunkFood02/youtubedl-android)
+0.18.1: the build takes from its AAR, on Maven Central, only three files
+(`libpython.so`, the interpreter; `libpython.zip.so`, its library, with
+what it is linked against; `libqjs.so`), not its Kotlin code. Its Python
+was compiled for Android by [Termux](https://github.com/termux/termux-packages)
+(build scripts under Apache-2.0). yt-dlp is the zipapp of its release
+2026.12.06, downloaded by the build and checked against its SHA-256; the
+app can later update it (menu > Update yt-dlp), and yt-dlp checks what it
+downloads. None of this code was changed; Slowdown's own code for this
+(`Youtube.kt`, `YtDlp.kt`) translates py-slowdown's `youtube.py`.
+
+| Software | Version | Licence | Copyright | What it does here |
+|---|---|---|---|---|
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 2026.12.06 | Unlicense | yt-dlp contributors | Downloads the audio of the video |
+| [yt-dlp-ejs](https://github.com/yt-dlp/ejs), inside yt-dlp, with [astring](https://github.com/davidbonnet/astring) 1.9.0 and [meriyah](https://github.com/meriyah/meriyah) 7.4.2 | 0.9.0 | Unlicense AND MIT AND ISC | yt-dlp contributors; © 2015 David Bonnet; © 2019 KFlash and others | Solves YouTube's JavaScript challenge, run by QuickJS |
+| [youtubedl-android](https://github.com/JunkFood02/youtubedl-android) | 0.18.1 | GPL-3.0-only | yausername, JunkFood02 and contributors | Its builds of Python and QuickJS for Android (its code is not used) |
+| [Python](https://www.python.org) | 3.12.11 | PSF-2.0 | © 2001–2025 Python Software Foundation | Runs yt-dlp |
+| [QuickJS](https://bellard.org/quickjs/) | 2025-04-26 | MIT | © 2017–2025 Fabrice Bellard and Charlie Gordon | yt-dlp's JavaScript runtime |
+| [OpenSSL](https://www.openssl.org) | 3.5.2 | Apache-2.0 | © 1998–2025 The OpenSSL Project Authors | Python's TLS and hashes |
+| [SQLite](https://sqlite.org) | 3.50.4 | blessing (public domain) | D. Richard Hipp and others | Python's `sqlite3`, which yt-dlp loads |
+| [zlib](https://zlib.net) | 1.3.1 | Zlib | © 1995–2024 Jean-loup Gailly and Mark Adler | Compression, in Python |
+| [bzip2](https://sourceware.org/bzip2/) | 1.0.8 | bzip2-1.0.6 | © 1996–2019 Julian Seward | Compression, in Python |
+| [XZ Utils](https://tukaani.org/xz/) (liblzma) | 5.8.1 | 0BSD | Lasse Collin and others | Compression, in Python |
+| [libffi](https://sourceware.org/libffi/) | | MIT | © 1996–2025 Anthony Green, Red Hat, Inc. and others | Python's `ctypes` |
+| [Expat](https://libexpat.github.io) | | MIT | © 1997–2000 Thai Open Source Software Center Ltd and Clark Cooper; © 2001–2025 Expat maintainers | Python's XML parser |
+| [ncurses](https://invisible-island.net/ncurses/) | 6.5 | MIT (X11 style) | © 2018–2024 Thomas E. Dickey; © 1998–2017 Free Software Foundation, Inc. | Part of the build of Python (the terminal; not used here) |
+| [GNU Readline](https://tiswww.case.edu/php/chet/readline/rltop.html) | 8.3 | GPL-3.0-or-later | © 1987–2025 Free Software Foundation, Inc. | Part of the build of Python (not used here) |
+| [GNU dbm](https://www.gnu.org.ua/software/gdbm/) (gdbm) | | GPL-3.0-or-later | © 1990–2025 Free Software Foundation, Inc. | Part of the build of Python (not used here) |
+| libcrypt (Termux) | | BSD-2-Clause | Termux | Part of the build of Python |
+| [libandroid-support](https://github.com/termux/libandroid-support) (Termux) | | Apache-2.0 AND MIT | Termux and contributors | What Android's C library lacks, for Python |
+| libandroid-posix-semaphore (Termux) | | MIT | Termux | POSIX semaphores, for Python |
+| [mutagen](https://github.com/quodlibet/mutagen) | 1.47.0 | GPL-2.0-or-later | © 2005 Michael Urman, Joe Wreschnig, Christoph Reiter and others | Carried with Python by youtubedl-android (yt-dlp uses it to write tags, which Slowdown does not ask for) |
+| [PyCryptodome](https://www.pycryptodome.org) (pycryptodomex) | 3.23.0 | BSD-2-Clause (in part in the public domain) | Helder Eijs and others | Carried with Python by youtubedl-android (yt-dlp uses it for some sites) |
+| [CA certificates](https://wiki.mozilla.org/CA), Mozilla's | | MPL-2.0 | Mozilla Foundation | The authorities that Python's TLS trusts |
+
+The C++ library inside `libpython.zip.so` is LLVM's libc++ (listed above),
+as built by the Android NDK r28.
+
+This is the only part of Slowdown that goes online, and only when Open from
+YouTube or Update yt-dlp is used: the app asks for Android's INTERNET
+permission for it alone.
 
 
 Where the analysis of the notes comes from

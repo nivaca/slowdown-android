@@ -2,6 +2,8 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/open" android:icon="@drawable/ic_open" android:title="@string/open"
         android:showAsAction="always" />
+    <!-- El audio de un video de YouTube, descargado con yt-dlp, como Archivo > Abrir de YouTube de py-slowdown -->
+    <item android:id="@+id/open_youtube" android:title="@string/open_youtube" />
     <item android:id="@+id/hear" android:title="@string/hear">
         <menu>
             <group android:id="@+id/hear_channels" android:checkableBehavior="single">
@@ -70,6 +72,7 @@
     <item android:id="@+id/import_slx" android:title="@string/import_slx" />
     <item android:id="@+id/slx_folder" android:title="@string/slx_folder" />
     <item android:id="@+id/close" android:title="@string/close" />
+    <item android:id="@+id/update_ytdlp" android:title="@string/update_ytdlp" />
     <item android:id="@+id/licenses" android:title="@string/licenses" />
     <item android:id="@+id/about" android:title="@string/about" />
 </menu>

@@ -1,0 +1,280 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+ * yt-dlp en el teléfono: el programa en Python que descarga el audio de un
+ * video de YouTube, como el que py-slowdown corre en el escritorio. El APK
+ * trae Python (libpython.so, el intérprete, y libpython.zip.so, su biblioteca
+ * con OpenSSL y sus certificados), QuickJS (libqjs.so) y yt-dlp mismo, de una
+ * versión fija (assets/yt-dlp). La primera vez, Python se desempaca en la
+ * carpeta de la app y yt-dlp se copia junto a él, donde se puede poner al día.
+ * La descarga va a la caché, y de allí a Música/Slowdown (MediaStore), como
+ * cualquier audio del teléfono.
+ */
+package io.github.nivaca.slowdown
+
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import android.provider.MediaStore
+import android.system.Os
+import android.util.Log
+import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.zip.ZipFile
+
+class YtDlp(context: Context) {
+
+    /** yt-dlp could not do it (its message says why). SOLVER: YouTube's JavaScript challenge was not solved. */
+    class Failure(message: String, val solver: Boolean = false) : Exception(message)
+
+    /** The download was stopped. */
+    class Cancelled : Exception()
+
+    private val app = context.applicationContext
+    private val native = File(app.applicationInfo.nativeLibraryDir)
+    private val home = File(app.noBackupFilesDir, "youtube")
+    private val python = File(home, "python")
+    private val program = File(home, "yt-dlp")
+    private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    // El proceso que corre ahora, para poder detenerlo
+    @Volatile private var process: Process? = null
+    private val stopped = AtomicBoolean(false)
+
+    /** The version of yt-dlp that runs here (as 2026.12.06), once it is ready; until then, the APK's. */
+    val version: String get() = prefs.getString("ytdlp_version", null) ?: bundled
+
+    private val bundled: String by lazy {
+        app.assets.open("yt-dlp.version").use { it.readBytes().toString(Charsets.UTF_8).trim() }
+    }
+
+    /** Whether Python is to be unpacked first (some seconds, the first time and after each update of the app). */
+    fun needsPreparing(): Boolean = stamp() != File(home, "python.stamp").takeIf { it.isFile }?.readText() ||
+        !program.isFile
+
+    // Lo que dice de qué APK vino el Python desempacado: si la app cambia, se desempaca otra vez
+    private fun stamp(): String {
+        val zip = File(native, "libpython.zip.so")
+        val info = app.packageManager.getPackageInfo(app.packageName, 0)
+        return "${info.longVersionCode} ${info.lastUpdateTime} ${zip.length()}"
+    }
+
+    /** Unpack Python and put yt-dlp in place, if not done yet; the APK's yt-dlp replaces the one here only if
+     * it is newer (one updated in the app stays). */
+    @Synchronized
+    fun prepare() {
+        home.mkdirs()
+        val marker = File(home, "python.stamp")
+        val wanted = stamp()
+        if (!marker.isFile || marker.readText() != wanted) {
+            marker.delete()
+            python.deleteRecursively()
+            unpack(File(native, "libpython.zip.so"), python)
+            marker.writeText(wanted)
+        }
+        val current = prefs.getString("ytdlp_version", null)
+        if (!program.isFile || current == null || Youtube.newer(bundled, current)) {
+            val part = File(home, "yt-dlp.part")
+            app.assets.open("yt-dlp").use { input -> part.outputStream().use { input.copyTo(it) } }
+            part.renameTo(program)
+            prefs.edit().putString("ytdlp_version", bundled).apply()
+        }
+    }
+
+    // El zip de Python, con sus enlaces simbólicos (las bibliotecas: libz.so → libz.so.1.3.1) hechos enlaces
+    private fun unpack(zip: File, into: File) {
+        val links = Youtube.symlinks(zip)
+        val root = into.canonicalPath + File.separator
+        ZipFile(zip).use { archive ->
+            for (entry in archive.entries()) {
+                val target = File(into, entry.name)
+                // (nada fuera de la carpeta, por si acaso)
+                if (!target.canonicalPath.startsWith(root) && target.canonicalPath + File.separator != root) continue
+                if (entry.isDirectory) {
+                    target.mkdirs()
+                    continue
+                }
+                target.parentFile?.mkdirs()
+                if (entry.name in links) {
+                    val to = archive.getInputStream(entry).use { it.readBytes().toString(Charsets.UTF_8) }
+                    target.delete()
+                    Os.symlink(to, target.path)
+                } else {
+                    archive.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+                }
+            }
+        }
+    }
+
+    // Cómo correr yt-dlp: el intérprete con sus bibliotecas, sus certificados y su carpeta
+    private fun builder(arguments: List<String>): ProcessBuilder {
+        val command = listOf(File(native, "libpython.so").path, program.path) + arguments
+        return ProcessBuilder(command).redirectErrorStream(true).also { b ->
+            val env = b.environment()
+            val usr = File(python, "usr")
+            env["LD_LIBRARY_PATH"] = File(usr, "lib").path
+            env["SSL_CERT_FILE"] = File(usr, "etc/tls/cert.pem").path
+            env["PYTHONHOME"] = usr.path
+            env["PATH"] = (env["PATH"] ?: "/system/bin") + ":" + File(usr, "bin").path
+            // Its cache (YouTube's player, already solved) lives in the app's cache
+            env["HOME"] = app.cacheDir.path
+            env["TMPDIR"] = app.cacheDir.path
+            env["PYTHONIOENCODING"] = "utf-8"
+            env["PYTHONUTF8"] = "1"
+        }
+    }
+
+    /** Download the audio of video ID into the cache and return the file. PROGRESS gets the share done now and
+     * then, TITLED the video's title, HEARD its audio ("Opus, 301 kbps"). Failure if yt-dlp fails, Cancelled if
+     * stop() was called. */
+    fun download(id: String, progress: (Double) -> Unit, titled: (String) -> Unit, heard: (String) -> Unit): File {
+        prepare()
+        if (stopped.get()) throw Cancelled()
+        val folder = File(app.cacheDir, "youtube")
+        folder.deleteRecursively()
+        folder.mkdirs()
+        val runtime = Youtube.runtime(File(native, "libqjs.so").path)
+        val p = builder(Youtube.arguments(id, folder.path, runtime)).start()
+        process = p
+        if (stopped.get()) p.destroy()
+        var path: File? = null
+        val errors = mutableListOf<String>()
+        val warnings = mutableListOf<String>()
+        var last = ""  // (la última línea que no es nuestra: si Python mismo falla, la única que dice por qué)
+        val tail = ArrayDeque<String>()  // las últimas líneas, para el registro del sistema si algo falla
+        try {
+            p.outputStream.close()
+            p.inputStream.bufferedReader(Charsets.UTF_8).forEachLine { raw ->
+                val line = raw.trimEnd('\r', '\n')
+                if (!line.startsWith("${Youtube.MARK}P ")) {
+                    tail.addLast(line)
+                    if (tail.size > 40) tail.removeFirst()
+                }
+                val rest = line.drop(Youtube.MARK.length + 2)
+                when {
+                    line.startsWith("${Youtube.MARK}P ") -> Youtube.share(rest)?.let(progress)
+                    line.startsWith("${Youtube.MARK}T ") -> titled(rest)
+                    line.startsWith("${Youtube.MARK}A ") -> Youtube.audioOf(rest).takeIf { it.isNotEmpty() }?.let(heard)
+                    line.startsWith("${Youtube.MARK}F ") -> path = File(rest)
+                    line.startsWith("ERROR:") -> errors += line.removePrefix("ERROR:").trim()
+                    line.startsWith("WARNING:") -> warnings += line
+                    line.isNotBlank() && !line.startsWith(Youtube.MARK) && !line.startsWith("[") -> last = line.trim()
+                }
+            }
+        } finally {
+            p.waitFor()
+            process = null
+        }
+        val status = p.exitValue()
+        if (stopped.get()) {
+            folder.deleteRecursively()
+            throw Cancelled()
+        }
+        val file = path
+        if (status != 0 || file == null || !file.isFile) {
+            folder.deleteRecursively()
+            // (adb logcat -s Slowdown: lo que yt-dlp dijo, para saber qué falló)
+            Log.w(TAG, "yt-dlp ended with status $status:\n" + tail.joinToString("\n"))
+            throw Failure(errors.lastOrNull() ?: last.ifEmpty { "yt-dlp ended with status $status" },
+                solver = Youtube.unsolved((errors + warnings).joinToString(" ")))
+        }
+        return file
+    }
+
+    /** Before a download or an update: nothing stopped yet (stop() may come while Python is unpacked). */
+    fun begin() = stopped.set(false)
+
+    /** Stop what runs now (a download, an update). */
+    fun stop() {
+        stopped.set(true)
+        process?.destroy()
+    }
+
+    /** Update yt-dlp to its newest stable release (yt-dlp does it itself, checking what it downloads), and
+     * return its version then. Failure with yt-dlp's message if it cannot. */
+    fun update(): String {
+        prepare()
+        if (stopped.get()) throw Cancelled()
+        val p = builder(listOf("--update-to", "stable", "--no-colors")).start()
+        process = p
+        val said = try {
+            p.outputStream.close()
+            p.inputStream.bufferedReader(Charsets.UTF_8).readText()
+        } finally {
+            p.waitFor()
+            process = null
+        }
+        if (stopped.get()) throw Cancelled()
+        val errors = said.lines().filter { it.startsWith("ERROR:") }.map { it.removePrefix("ERROR:").trim() }
+        if (p.exitValue() != 0 || errors.isNotEmpty()) throw Failure(errors.lastOrNull() ?: said.trim().lines().last())
+        val now = ask("--version")
+        if (now.isNotEmpty()) prefs.edit().putString("ytdlp_version", now).apply()
+        return version
+    }
+
+    // Lo que yt-dlp responde a una pregunta corta (--version), o "" si no responde
+    private fun ask(vararg arguments: String): String = try {
+        val p = builder(arguments.toList()).start()
+        p.outputStream.close()
+        val out = p.inputStream.bufferedReader().readText().trim()
+        if (p.waitFor() == 0) out.lines().last().trim() else ""
+    } catch (_: Exception) {
+        ""
+    }
+
+    companion object {
+        private const val TAG = "Slowdown"
+        // Donde quedan los audios descargados, como ~/Music/py-slowdown en el escritorio
+        val FOLDER = Environment.DIRECTORY_MUSIC + "/Slowdown/"
+        private val DOWNLOADS = Environment.DIRECTORY_DOWNLOADS + "/Slowdown/"
+
+        private fun audio() = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        private fun downloads() = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+
+        /** The audio of video ID already downloaded (into Music/Slowdown, or Download/Slowdown if it was a
+         * video), if the app can still see it. */
+        fun downloaded(context: Context, id: String): Uri? {
+            for ((collection, folder) in listOf(audio() to FOLDER, downloads() to DOWNLOADS)) {
+                // («_» es comodín de LIKE, y las identidades lo tienen: el nombre se mira después)
+                context.contentResolver.query(collection,
+                    arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
+                    "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
+                    arrayOf(folder, "%[$id]%"), null)?.use { c ->
+                    while (c.moveToNext()) {
+                        if (Youtube.isDownloadOf(c.getString(1) ?: "", id))
+                            return ContentUris.withAppendedId(collection, c.getLong(0))
+                    }
+                }
+            }
+            return null
+        }
+
+        /** Keep FILE (just downloaded) among the phone's audio, in Music/Slowdown (a video, in Download/Slowdown),
+         * delete it from the cache, and return its address. */
+        fun keep(context: Context, file: File): Uri {
+            val mime = Youtube.mimeOf(file.extension)
+            val inMusic = mime.startsWith("audio/")
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
+                put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, if (inMusic) FOLDER else DOWNLOADS)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(if (inMusic) audio() else downloads(), values)
+                ?: throw Failure("the phone did not let the audio be saved")
+            try {
+                resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+                    ?: throw Failure("the phone did not let the audio be saved")
+                resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            } catch (e: Exception) {
+                resolver.delete(uri, null, null)
+                throw e
+            } finally {
+                file.parentFile?.deleteRecursively()
+            }
+            return uri
+        }
+    }
+}

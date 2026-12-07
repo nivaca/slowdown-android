@@ -221,4 +221,26 @@ El estiramiento lo hace la biblioteca Rubber Band, © Particular Programs Ltd. (
     <string name="size_normal">Normal</string>
     <string name="size_large">Grande</string>
     <string name="size_larger">Más grande</string>
+    <!-- Abrir de YouTube -->
+    <string name="open_youtube">Abrir de YouTube…</string>
+    <string name="youtube_title">Abrir de YouTube</string>
+    <string name="youtube_link">El enlace de un video de YouTube o de YouTube Music (de una lista, solo su video):</string>
+    <string name="youtube_note">El audio se guarda en Music/Slowdown tal como lo manda YouTube (Opus o AAC), con yt-dlp %1$s. Descargue solo lo que tenga derecho a descargar.</string>
+    <string name="download_open">Descargar y abrir</string>
+    <string name="not_youtube_link">Este no es el enlace de un video de YouTube</string>
+    <string name="clipboard_no_link">El portapapeles no tiene un enlace de YouTube</string>
+    <string name="no_link_shared">Lo compartido no tiene un enlace de YouTube</string>
+    <string name="preparing_ytdlp">Preparando yt-dlp (solo la primera vez)…</string>
+    <string name="downloading_youtube">Descargando de YouTube…</string>
+    <string name="downloading_title">Descargando %1$s…</string>
+    <string name="downloaded_youtube">Descargado de YouTube (%1$s)</string>
+    <string name="cannot_download">No se puede descargar %1$s:\n%2$s</string>
+    <string name="youtube_old">YouTube cambia a menudo, y un yt-dlp viejo deja de funcionar: ponerlo al día puede servir.</string>
+    <string name="youtube_solver">yt-dlp no pudo resolver el acertijo en JavaScript de YouTube. Ponerlo al día puede servir.</string>
+    <string name="update_ytdlp">Poner al día yt-dlp</string>
+    <string name="updating_ytdlp">Poniendo al día yt-dlp %1$s…</string>
+    <string name="ytdlp_updated">yt-dlp puesto al día: %1$s</string>
+    <string name="ytdlp_newest">yt-dlp %1$s es la versión más nueva</string>
+    <string name="cannot_update_ytdlp">No se pudo poner al día yt-dlp: %1$s</string>
+    <string name="downloads_channel">Descargas de YouTube</string>
 </resources>

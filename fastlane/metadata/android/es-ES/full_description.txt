@@ -6,6 +6,7 @@
 <li>Repite una selección sin hueco (mantenga un dedo sobre la onda y arrástrelo, o A y B), o el archivo entero; las selecciones se pueden guardar como bucles con un nombre.</li>
 <li>Marcadores, con nombre, dibujados sobre la onda; se pueden exportar como texto.</li>
 <li>La nota de un pasaje, con sus cents y su espectro; su altura seguida nota a nota, dibujada sobre la onda; y un tono de referencia (una nota o un acorde) que suena con la grabación o solo.</li>
+<li>El audio de un video de YouTube desde su enlace: compártalo desde la app de YouTube con Slowdown, y yt-dlp, que la aplicación lleva, lo descarga en Music/Slowdown y lo abre.</li>
 <li>La onda, más oscura donde ya sonó; un toque lleva allí, pellizcar acerca.</li>
 <li>Perillas para la velocidad, la altura y el volumen, con un Refuerzo para las grabaciones bajas.</li>
 <li>Lee por sí misma MP3, FLAC, WAV y AIFF, y AAC, Opus, Ogg y el sonido de los videos con los códecs de Android.</li>
@@ -14,4 +15,4 @@
 <li>En inglés y en español.</li>
 </ul>
 
-<p>Sin rastreadores, sin publicidad, sin internet. Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior. Lleva la biblioteca Rubber Band (GPL-2.0-or-later), minimp3 (CC0-1.0), dr_flac y dr_wav (Unlicense o MIT-0), la biblioteca estándar de Kotlin (Apache-2.0) y la libc++ de LLVM (Apache-2.0 con la excepción de LLVM); sus licencias están en la aplicación, en Licencias.</p>
+<p>Sin rastreadores, sin publicidad; solo se conecta a internet para descargar de YouTube. Software libre, bajo la Licencia Pública General de GNU, versión 3 o posterior. Lleva la biblioteca Rubber Band (GPL-2.0-or-later), minimp3 (CC0-1.0), dr_flac y dr_wav (Unlicense o MIT-0), la biblioteca estándar de Kotlin (Apache-2.0), la libc++ de LLVM (Apache-2.0 con la excepción de LLVM) y, para YouTube, yt-dlp (Unlicense) con Python (PSF-2.0) y QuickJS (MIT), compilados por youtubedl-android (GPL-3.0); sus licencias están en la aplicación, en Licencias.</p>

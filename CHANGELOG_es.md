@@ -4,6 +4,30 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
+## Sin publicar
+
+El audio de un video de YouTube, desde su enlace, como Abrir de YouTube de
+py-slowdown.
+
+- **Abrir de YouTube**: Compartir un video desde la app de YouTube (o desde
+  el navegador) y elegir Slowdown, o menú > Abrir de YouTube, que toma el
+  enlace copiado; con un teclado, Ctrl+V abre el enlace copiado y
+  Ctrl+Mayús+O pide uno. Se reconocen los enlaces de YouTube y de YouTube
+  Music; de una lista se abre solo su video.
+- El audio lo descarga [yt-dlp](https://github.com/yt-dlp/yt-dlp) y se
+  guarda tal como lo manda YouTube (Opus o AAC) en `Music/Slowdown`, con el
+  título y la identidad del video en el nombre; un video que ya está allí
+  se abre de inmediato. La descarga sigue con la pantalla apagada o en otra
+  app, con una notificación que dice cuánto va.
+- yt-dlp viene en la aplicación (2026.12.06), con un Python 3.12 y QuickJS
+  para el acertijo en JavaScript de YouTube, tomados de las compilaciones
+  de youtubedl-android; la primera descarga los prepara durante unos
+  segundos. Menú > Poner al día yt-dlp trae su versión más nueva, porque
+  YouTube cambia a menudo. El APK pasa de unos 2 MB a unos 21 MB.
+- La aplicación pide el permiso INTERNET, solo para esto. No hay cuenta: la
+  de py-slowdown, que lee las cookies de un navegador, no tiene equivalente
+  en el teléfono.
+
 ## 1.9 — 2026-12-01
 
 - El código y las versiones están solo en GitHub; el repositorio de Codeberg

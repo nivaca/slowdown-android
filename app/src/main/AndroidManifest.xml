@@ -4,6 +4,9 @@
     <!-- Tocar con la pantalla apagada: un servicio en primer plano, de reproducción de medios -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Solo para Abrir de YouTube: yt-dlp descarga el audio y se pone al día -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:allowBackup="true"
@@ -32,10 +35,21 @@
                 <data android:mimeType="video/*" />
                 <data android:mimeType="application/ogg" />
             </intent-filter>
+            <!-- «Compartir» un enlace de YouTube (desde su app o el navegador): se descarga y se abre -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
         <service
             android:name=".PlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- Mientras yt-dlp descarga: sin él, Android corta la red cuando la app deja de verse -->
+        <service
+            android:name=".DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>
