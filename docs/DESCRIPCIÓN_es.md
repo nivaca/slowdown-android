@@ -1,4 +1,4 @@
-# Slowdown 2.1: descripción
+# Slowdown 2.2: descripción
 
 ## Análisis
 

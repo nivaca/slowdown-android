@@ -4,7 +4,7 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Sin publicar
+## 2.2 — 2026-12-08
 
 - Menú > Abrir una grabación reciente, como en py-slowdown: las grabaciones
   de la pantalla de inicio, la más nueva primero, en gris si ya no están.

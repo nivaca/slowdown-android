@@ -4,7 +4,7 @@ All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Unreleased
+## 2.2 — 2026-12-08
 
 - Menu > Open a recent recording, as in py-slowdown: the recordings of the
   start screen, the newest first, greyed if no longer there. Menu > Recent
