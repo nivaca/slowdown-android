@@ -4,7 +4,7 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Sin publicar
+## 2.1 — 2026-12-07
 
 - El AAC y el Opus los decodifica la aplicación misma, con
   [libopus](https://opus-codec.org) 1.6.1 y

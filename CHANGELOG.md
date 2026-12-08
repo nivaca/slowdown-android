@@ -4,7 +4,7 @@ All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Unreleased
+## 2.1 — 2026-12-07
 
 - AAC and Opus are decoded by the app itself, with
   [libopus](https://opus-codec.org) 1.6.1 and
