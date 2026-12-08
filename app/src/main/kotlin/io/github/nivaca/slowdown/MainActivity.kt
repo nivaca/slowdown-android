@@ -1102,11 +1102,14 @@ class MainActivity : Activity(), WaveformView.Listener {
         if (recents.isEmpty()) list.add(Menu.NONE, Menu.NONE, 0, R.string.none_recent).isEnabled = false
     }
 
-    // Menu > Recent recordings listed: 5 to 30; a smaller number forgets the oldest at once
+    // Menu > Recent recordings list: how many are kept (5 to 30; a smaller number forgets the oldest at once),
+    // and a button to clear the list, after asking
     private fun chooseRecentCount() {
         val choices = Recents.CHOICES
         AlertDialog.Builder(this)
             .setTitle(R.string.recent_count)
+            .setNeutralButton(R.string.clear_recent) { _, _ -> clearRecent() }
+            .setNegativeButton(R.string.cancel, null)
             .setSingleChoiceItems(choices.map { it.toString() }.toTypedArray(), choices.indexOf(recentCount())) { dialog, which ->
                 val keep = choices[which]
                 val kept = recents().take(keep)
@@ -1136,6 +1139,21 @@ class MainActivity : Activity(), WaveformView.Listener {
         } catch (_: Exception) {
             false
         }
+    }
+
+    // Olvidar todas las grabaciones recientes (no los archivos ni sus .slx), si se confirma
+    private fun clearRecent() {
+        if (recents().isEmpty()) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.clear_recent)
+            .setMessage(R.string.clear_recent_ask)
+            .setPositiveButton(R.string.clear_recent) { _, _ ->
+                prefs.edit().remove("recents").apply()
+                if (!loaded) showEmpty()
+                Toast.makeText(this, R.string.recent_cleared, Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     override fun onRecent(recent: Recent) {

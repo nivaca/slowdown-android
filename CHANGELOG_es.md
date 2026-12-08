@@ -8,8 +8,9 @@ Los cambios de Slowdown, la versión para Android de
 
 - Menú > Abrir una grabación reciente, como en py-slowdown: las grabaciones
   de la pantalla de inicio, la más nueva primero, en gris si ya no están.
-  Menú > Cuántas grabaciones recientes elige cuántas se recuerdan, de 5 a
-  30; diez si no se elige (eran ocho, fijas).
+  Menú > Lista de grabaciones recientes… elige cuántas se recuerdan, de 5 a
+  30; diez si no se elige (eran ocho, fijas), y vacía la lista, después de
+  preguntar.
 - Menú > Cerrar el archivo subió, bajo Abrir de YouTube.
 
 ## 2.1 — 2026-12-07

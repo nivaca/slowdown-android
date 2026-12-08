@@ -71,8 +71,8 @@ What it does
   speed knob, dragged, stops at the chosen speeds.
 - Without a file, the waveform lists the recordings opened lately, each with
   a small picture of its waveform; a tap opens one. The same list is in
-  menu > Open a recent recording, and menu > Recent recordings listed sets
-  how many are kept (5 to 30, 10 by default). Menu > Close the file goes
+  menu > Open a recent recording; menu > Recent recordings list… sets how
+  many are kept (5 to 30, 10 by default) and can clear the list. Menu > Close the file goes
   back to that list.
 - The clock switches with a tap: the time played, the time left, and, with
   a first beat, the bar and the beat.

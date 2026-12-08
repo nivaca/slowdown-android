@@ -165,7 +165,10 @@ The stretching is done by the Rubber Band Library, © Particular Programs Ltd. (
     <string name="recent_recordings">Recent recordings</string>
     <string name="open_recent">Open a recent recording</string>
     <string name="none_recent">(none)</string>
-    <string name="recent_count">Recent recordings listed</string>
+    <string name="recent_count">Recent recordings list…</string>
+    <string name="clear_recent">Clear the list</string>
+    <string name="clear_recent_ask">Forget all the recent recordings? The files and their .slx stay as they are.</string>
+    <string name="recent_cleared">The list of recent recordings is empty.</string>
     <string name="choose_recording">Its recording is %1$s: choose it.</string>
     <string name="slx_loaded">Loaded %1$s</string>
     <string name="tap_bpm">%1$d BPM</string>

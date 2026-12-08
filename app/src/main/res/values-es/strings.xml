@@ -164,7 +164,10 @@ El estiramiento lo hace la biblioteca Rubber Band, © Particular Programs Ltd. (
     <string name="recent_recordings">Grabaciones recientes</string>
     <string name="open_recent">Abrir una grabación reciente</string>
     <string name="none_recent">(ninguna)</string>
-    <string name="recent_count">Cuántas grabaciones recientes</string>
+    <string name="recent_count">Lista de grabaciones recientes…</string>
+    <string name="clear_recent">Vaciar la lista</string>
+    <string name="clear_recent_ask">¿Olvidar todas las grabaciones recientes? Los archivos y sus .slx quedan como están.</string>
+    <string name="recent_cleared">La lista de grabaciones recientes está vacía.</string>
     <string name="choose_recording">Su grabación es %1$s: elíjala.</string>
     <string name="slx_loaded">Cargado: %1$s</string>
     <string name="tap_bpm">%1$d BPM</string>
