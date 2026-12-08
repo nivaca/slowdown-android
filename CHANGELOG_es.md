@@ -4,6 +4,13 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
+## Sin publicar
+
+- El guion de publicación (`tools/release.py`) pone la etiqueta con
+  nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
+  quien etiqueta, para que GitHub la muestre como verificada; los commits
+  conservan la suya.
+
 ## 2.2 — 2026-12-08
 
 - Menú > Abrir una grabación reciente, como en py-slowdown: las grabaciones
