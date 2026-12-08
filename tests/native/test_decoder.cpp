@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Los decodificadores propios (MP3, FLAC, WAV): el formato, la duración, el tono y la mezcla de más de dos
-// canales. Los archivos de data/ son un segundo de La 440, hechos con FFmpeg.
+// Los decodificadores propios (MP3, FLAC, WAV, y Opus y AAC en sus contenedores): el formato, la duración, el
+// tono y la mezcla de más de dos canales. Los archivos de data/ son un segundo de La 440, hechos con FFmpeg.
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -56,6 +56,44 @@ int main() {
         double seconds = double(audio->decoded() - 2000) / audio->rate;
         CHECK_NEAR(crossings(*audio) / 2.0 / seconds, 440.0, 2.0);
     }
+    // Opus (en WebM y en Ogg) y AAC (en MP4, con su lista de edición, y en el MP4 fragmentado de DASH, sin ella):
+    // tantos cuadros como da FFmpeg, sin el pre-skip del Opus ni el retraso del AAC que la lista dice quitar
+    struct Expected {
+        const char* name;
+        int rate, channels;
+        int64_t frames;
+    };
+    for (Expected e : {Expected{"tone.webm", 48000, 2, 48000}, Expected{"tone.opus", 48000, 2, 48000},
+                       Expected{"tone.m4a", 44100, 1, 44100}, Expected{"tone-dash.m4a", 44100, 2, 46080}}) {
+        std::string error;
+        auto audio = decode(e.name, error);
+        CHECK(audio != nullptr);
+        if (!audio) {
+            std::fprintf(stderr, "%s: %s\n", e.name, error.c_str());
+            continue;
+        }
+        CHECK(audio->rate == e.rate);
+        CHECK(audio->channels == e.channels);
+        CHECK(audio->decoded() == e.frames);
+        CHECK(audio->length() == audio->decoded());
+        double seconds = double(audio->decoded() - 2000) / audio->rate;
+        CHECK_NEAR(crossings(*audio) / 2.0 / seconds, 440.0, 3.0);
+    }
+    // Uno cortado a la mitad: lo que había, sin error
+    {
+        std::string path = std::string(DATA) + "/tone.webm";
+        int fd = ::open(path.c_str(), O_RDONLY);
+        std::string error;
+        auto decoder = Decoder::open(fd, 0, 8000, error);
+        ::close(fd);
+        CHECK(decoder != nullptr);
+        if (decoder) {
+            auto audio = decoder->audio();
+            for (int i = 0; i < 2000 && !audio->done(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            CHECK(audio->done() && !audio->failed());
+            CHECK(audio->decoded() > 4800 && audio->decoded() < 48000);
+        }
+    }
     // 5.1: se mezcla en estéreo, sin pasarse de 1
     {
         std::string error;
@@ -69,10 +107,10 @@ int main() {
             CHECK(loudest > 0.05f && loudest <= 1.0f);
         }
     }
-    // Lo que no es MP3, FLAC ni WAV va a los códecs de Android: en el ordenador, un error
+    // Lo demás (aquí, Vorbis en Ogg) va a los códecs de Android: en el ordenador, un error
     {
         std::string error;
-        int fd = ::open((std::string(DATA) + "/tone.m4a").c_str(), O_RDONLY);
+        int fd = ::open((std::string(DATA) + "/tone.ogg").c_str(), O_RDONLY);
         CHECK(Decoder::open(fd, 0, -1, error) == nullptr);
         CHECK(!error.empty());
         ::close(fd);

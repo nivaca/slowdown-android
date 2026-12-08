@@ -9,7 +9,7 @@
 <li>El audio de un video de YouTube desde su enlace: compártalo desde la app de YouTube con Slowdown, y yt-dlp, que la aplicación lleva, lo descarga en Music/Slowdown y lo abre.</li>
 <li>La onda, más oscura donde ya sonó; un toque lleva allí, pellizcar acerca.</li>
 <li>Perillas para la velocidad, la altura y el volumen, con un Refuerzo para las grabaciones bajas.</li>
-<li>Lee por sí misma MP3, FLAC, WAV y AIFF, y AAC, Opus, Ogg y el sonido de los videos con los códecs de Android.</li>
+<li>Lee por sí misma, y deprisa, MP3, FLAC, WAV, AIFF, AAC y Opus, y Vorbis y el sonido de los videos con los códecs de Android.</li>
 <li>Recuerda cada archivo: dónde se dejó, cómo se tocó, sus marcadores y bucles, en un archivo <i>.slx</i> que py-slowdown también lee.</li>
 <li>Funciona con un teclado o un pedal que mande teclas, y con el botón de los auriculares.</li>
 <li>En inglés y en español.</li>

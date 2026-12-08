@@ -248,7 +248,7 @@ public:
     }
 };
 
-enum class Kind { OTHER, MP3, FLAC, WAV };
+enum class Kind { OTHER, MP3, FLAC, WAV, WEBM, OGG, MP4 };
 
 // Qué es, por sus primeros bytes (no por el nombre, que en Android a veces no se sabe)
 Kind sniff(File& file) {
@@ -257,6 +257,10 @@ Kind sniff(File& file) {
     size_t n = file.read(head, sizeof head);
     file.seek(0);
     if (n >= 4 && std::memcmp(head, "fLaC", 4) == 0) return Kind::FLAC;
+    // WebM y Matroska (la cabecera EBML), Ogg y MP4 (su primera caja, «ftyp»)
+    if (n >= 4 && head[0] == 0x1A && head[1] == 0x45 && head[2] == 0xDF && head[3] == 0xA3) return Kind::WEBM;
+    if (n >= 4 && std::memcmp(head, "OggS", 4) == 0) return Kind::OGG;
+    if (n >= 8 && std::memcmp(head + 4, "ftyp", 4) == 0) return Kind::MP4;
     if (n >= 12 && (std::memcmp(head, "RIFF", 4) == 0 || std::memcmp(head, "RF64", 4) == 0 ||
                     std::memcmp(head, "BW64", 4) == 0) && std::memcmp(head + 8, "WAVE", 4) == 0)
         return Kind::WAV;
@@ -301,6 +305,9 @@ std::unique_ptr<Decoder> Decoder::open(int fd, int64_t offset, int64_t length, s
         case Kind::MP3: d = start_own<Mp3Decoder>(fd, offset, length, own_error); break;
         case Kind::FLAC: d = start_own<FlacDecoder>(fd, offset, length, own_error); break;
         case Kind::WAV: d = start_own<WavDecoder>(fd, offset, length, own_error); break;
+        case Kind::WEBM: d = open_packets(fd, offset, length, Container::WEBM, own_error); break;
+        case Kind::OGG: d = open_packets(fd, offset, length, Container::OGG, own_error); break;
+        case Kind::MP4: d = open_packets(fd, offset, length, Container::MP4, own_error); break;
         case Kind::OTHER: break;
     }
     if (d) return d;

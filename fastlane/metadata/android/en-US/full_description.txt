@@ -9,7 +9,7 @@
 <li>The audio of a YouTube video from its link: share it from the YouTube app to Slowdown, and yt-dlp, which the app carries, downloads it into Music/Slowdown and opens it.</li>
 <li>The waveform, darker where it has played; a tap goes there, a pinch zooms.</li>
 <li>Knobs for the speed, the pitch and the volume, with a Boost for quiet recordings.</li>
-<li>Reads MP3, FLAC, WAV and AIFF by itself, and AAC, Opus, Ogg and the sound of videos with Android's codecs.</li>
+<li>Reads MP3, FLAC, WAV, AIFF, AAC and Opus by itself, quickly, and Vorbis and the sound of videos with Android's codecs.</li>
 <li>Remembers each file: where it was left, how it was played, its bookmarks and loops, in a <i>.slx</i> file that py-slowdown also reads.</li>
 <li>Works with a keyboard or a foot pedal that sends keys, and with the button of headphones.</li>
 <li>English and Spanish.</li>

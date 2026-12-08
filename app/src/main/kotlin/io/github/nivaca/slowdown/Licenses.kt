@@ -31,6 +31,12 @@ object Licenses {
             listOf("Unlicense.txt", "MIT-0.txt"), "https://github.com/mackron/dr_libs"),
         Component("dr_wav", "0.14.6", "© 2023 David Reid", "Unlicense OR MIT-0",
             listOf("Unlicense.txt", "MIT-0.txt"), "https://github.com/mackron/dr_libs"),
+        // Los decodificadores de Opus y AAC (en packets.cpp, tras los lectores propios de WebM, Ogg y MP4)
+        Component("libopus", "1.6.1", "© 2001–2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, " +
+            "Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon",
+            "BSD-3-Clause", listOf("BSD-3-Clause.txt"), "https://opus-codec.org"),
+        Component("FAAD2", "2.11.4", "© 2003–2005 M. Bakker, Nero AG. Code from FAAD2 is copyright (c) Nero AG, " +
+            "www.nero.com", "GPL-2.0-or-later", listOf("GPL-2.0-or-later.txt"), "https://github.com/knik0/faad2"),
         Component("Kotlin standard library", "2.2.10", "© JetBrains s.r.o. and Kotlin contributors",
             "Apache-2.0", listOf("Apache-2.0.txt"), "https://kotlinlang.org"),
         Component("LLVM libc++, libc++abi (Android NDK r29)", "", "The LLVM Project contributors",

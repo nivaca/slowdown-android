@@ -4,6 +4,18 @@ All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
 [GitHub](https://github.com/nivaca/slowdown-android).
 
+## Unreleased
+
+- AAC and Opus are decoded by the app itself, with
+  [libopus](https://opus-codec.org) 1.6.1 and
+  [FAAD2](https://github.com/knik0/faad2) 2.11.4, behind readers of their
+  containers (M4A/MP4, also fragmented as YouTube sends it, WebM and
+  Ogg): the waveform of a song downloaded from YouTube, or of an M4A, now
+  fills in at once, where Android's codecs took half a minute. As
+  py-slowdown does with FFmpeg, the encoder's delay at the start and its
+  padding at the end are left out. What the readers do not understand
+  still goes to Android's codecs.
+
 ## 2.0 — 2026-12-07
 
 The audio of a YouTube video, from its link, as py-slowdown's Open from

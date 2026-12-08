@@ -16,7 +16,11 @@ versión posterior», y por eso se usa aquí bajo la GPL 3. El software bajo
 la Licencia Apache 2.0 puede combinarse con un programa bajo la GPL 3 (no
 con uno solo bajo la GPL 2). minimp3 está dedicado al dominio público
 (CC0), y dr_flac y dr_wav pueden tomarse bajo cualquiera de sus dos
-licencias (Unlicense o MIT sin atribución). Lo que lleva Abrir de YouTube
+licencias (Unlicense o MIT sin atribución). libopus está bajo la licencia
+BSD de tres cláusulas. FAAD2, como Rubber Band, está bajo la GPL 2 o
+cualquier versión posterior, y se usa bajo la GPL 3; el aviso de derechos
+que pide su licencia dice: «Code from FAAD2 is copyright (c) Nero AG,
+www.nero.com». Lo que lleva Abrir de YouTube
 (más abajo) añade la licencia de la Python Software Foundation, la Licencia
 Pública de Mozilla 2.0 (la de los certificados) y dos compilaciones tomadas
 de youtubedl-android, que está bajo la GPL 3 sola: por eso el APK entero
@@ -34,13 +38,27 @@ Lo que lleva el APK
 | [minimp3](https://github.com/lieff/minimp3) | commit `ea99364` (2026-07-27) | CC0-1.0 | lieff, dedicado al dominio público | Lee los archivos MP3 |
 | [dr_flac](https://github.com/mackron/dr_libs) | 0.13.4 (commit `dfe8377`, 2026-08-31) | Unlicense OR MIT-0 | © 2023 David Reid | Lee los archivos FLAC |
 | [dr_wav](https://github.com/mackron/dr_libs) | 0.14.6 (commit `dfe8377`, 2026-08-31) | Unlicense OR MIT-0 | © 2023 David Reid | Lee los archivos WAV, RF64 y AIFF |
+| [libopus](https://opus-codec.org) | 1.6.1 | BSD-3-Clause | © 2001–2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon | Decodifica el Opus (en archivos WebM y Ogg: lo que más manda YouTube) |
+| [FAAD2](https://github.com/knik0/faad2) | 2.11.4 | GPL-2.0-or-later | © 2003–2005 M. Bakker, Nero AG, y los colaboradores de FAAD2 | Decodifica el AAC, también el HE-AAC (en archivos MP4 y M4A, y en Matroska) |
 | [Kotlin standard library](https://kotlinlang.org) | 2.2.10 | Apache-2.0 | © JetBrains s.r.o. y los colaboradores de Kotlin | El lenguaje de la ventana |
 | [LLVM libc++ y libc++abi](https://libcxx.llvm.org), del NDK de Android r29 | 29.0.14206865 | Apache-2.0 WITH LLVM-exception (las partes antiguas: NCSA, como dice el aviso del NDK) | Los colaboradores del proyecto LLVM | La biblioteca de C++, enlazada en el motor |
 | [Material Icons](https://github.com/google/material-design-icons) | | Apache-2.0 | © Google LLC | Las formas de los botones (tocar, pausa, las flechas…), dibujadas con sus trazos |
 
 El código de Rubber Band, minimp3, dr_flac y dr_wav está en
 [`third_party/`](../third_party), cada uno con su licencia, tal como lo
-publican sus autores. De Rubber Band solo se compilan sus propios archivos:
+publican sus autores. De libopus (la versión `opus-1.6.1.tar.gz`,
+comprobada con el SHA-256 que publica Xiph.Org) se guarda solo lo que
+decodifica, sin cambios: `celt/`, `silk/` con su código en coma flotante,
+`src/` e `include/`, con su licencia y sus listas de fuentes; no sus redes
+neuronales (`dnn/`, 23 MB, apagadas también en su compilación por
+omisión), sus pruebas ni sus programas de demostración. De FAAD2 (la
+etiqueta `2.11.4`) se guarda solo la biblioteca (`libfaad/` e
+`include/neaacdec.h`), sin cambios, con su licencia; no su programa
+`faad`. Los dos se compilan con `app/src/main/cpp/codecs.cmake`, con las
+definiciones de sus propios archivos de compilación. Los lectores de los
+contenedores que los rodean (WebM y Matroska, Ogg, MP4 también fragmentado
+como lo manda DASH) son código propio de Slowdown, escrito a partir de las
+especificaciones de los formatos. De Rubber Band solo se compilan sus propios archivos:
 su compilación de un solo archivo (`single/RubberBandSingle.cpp`, con su FFT
 y su remuestreador propios); nada del código que trae de otros (`src/ext/`:
 KissFFT, el remuestreador de Speex, getopt…) entra en la aplicación. Los 62
@@ -52,8 +70,9 @@ El icono de la aplicación es el de py-slowdown, de Nicolas Vaughan
 
 La aplicación no usa ninguna otra biblioteca: la ventana se hace con los
 controles de Android, el sonido sale por AAudio de Android, y los formatos
-que la aplicación no lee por sí misma (AAC, Opus, Vorbis, el sonido de un
-video) los decodifican los códecs de Android. Esos son del sistema del
+que la aplicación no lee por sí misma (Vorbis, ALAC, el sonido de un video
+en otros códecs, y el AAC o el Opus cuyo contenedor no entienden sus
+lectores) los decodifican los códecs de Android. Esos son del sistema del
 teléfono, no del APK. La única excepción es Abrir de YouTube, que sigue.
 
 

@@ -35,11 +35,13 @@ What it does
 ------------
 
 - Opens audio files and the sound of video files: MP3, M4A/AAC, MP4, FLAC,
-  WAV, AIFF, Ogg, Opus and whatever else Android decodes. MP3, FLAC, WAV and
-  AIFF are decoded by the app itself, a five-minute song in half a second;
-  the rest by the codecs of Android, which are slower (about ten times real
-  time), so their waveform fills in for a few seconds while they already
-  play. Files with more than two channels are mixed down to stereo.
+  WAV, AIFF, Ogg, Opus, WebM and whatever else Android decodes. MP3, FLAC,
+  WAV, AIFF, and AAC and Opus (in M4A/MP4, WebM and Ogg files, as YouTube
+  sends them) are decoded by the app itself, a five-minute song in about a
+  second; the rest (Vorbis, ALAC…) by the codecs of Android, which are
+  slower (about ten times real time), so their waveform fills in for a few
+  seconds while they already play. Files with more than two channels are
+  mixed down to stereo.
 - Opens the audio of a video on YouTube or YouTube Music from its link, as
   py-slowdown's Open from YouTube: Share in the YouTube app (or the
   browser) and choose Slowdown, or menu > Open from YouTube, which takes the

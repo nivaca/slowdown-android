@@ -6,13 +6,15 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 2.0. Here I explain how it was made, in twelve stages.
+the current one is 2.0. Here I explain how it was made, in thirteen stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
 Ltd. (Breakfast Quay), under the GPL, version 2 or later (used here under
 the GPL 3), which does the stretching; minimp3, by lieff (CC0); dr_flac and
-dr_wav, by David Reid (Unlicense or MIT No Attribution); the Kotlin
+dr_wav, by David Reid (Unlicense or MIT No Attribution); libopus, by
+Xiph.Org and others (three-clause BSD licence), and FAAD2, by Nero AG and
+others (GPL 2 or later), which decode Opus and AAC; the Kotlin
 standard library (Apache License 2.0); LLVM's libc++, linked into the
 engine (Apache License 2.0 with the LLVM exceptions); and the shapes of
 Google's Material Icons (Apache License 2.0). For Open from YouTube it
@@ -469,6 +471,54 @@ failed for a reason a newer version may fix, not for the network, a
 private or removed video, or the saving.
 
 
+13. The waveform at once
+------------------------
+
+After 2.0, a song downloaded from YouTube needed half a minute before its
+waveform was whole. The reason was the one found in stage 2 for MP3 and
+FLAC: Android's codecs live in another process, each buffer costs about a
+millisecond to go there and back, and so AAC and Opus were decoded at only
+seven to eleven times real time. YouTube sends exactly these two formats,
+Opus in a WebM file most of the time, and otherwise AAC in a fragmented
+MP4, as DASH makes it.
+
+So the app decodes them itself now. For Opus I took libopus 1.6.1, the
+reference decoder of Xiph.Org; for AAC, FAAD2 2.11.4, which is under the
+GPL 2 or later (the other free decoder, Fraunhofer's FDK AAC, has a licence
+that the GPL does not admit). Of libopus I kept only what decodes, without
+its neural networks, which take 23 MB and are off in its default build
+too, and I compile it from its own lists of sources. Around the two
+libraries I wrote readers of the three containers: EBML for WebM and
+Matroska, with its three kinds of lacing; the pages of Ogg; and the boxes
+of MP4, with its table of samples or, in a fragmented file, the samples
+that each `moof` brings. A file that these readers do not understand still
+goes to Android's codecs.
+
+The delicate part was the beginning and the end. An encoder puts some
+samples in front (the pre-skip of Opus, the priming of AAC) and some
+padding at the end, and the container says how many to leave out: the
+header of Opus, or in MP4 the edit list (`elst`) or the tag `iTunSMPB` of
+iTunes. FAAD2, besides, does not give the first frame that it decodes,
+although it has it in its buffer. A file without an edit list then started
+1,024 samples too late, compared with FFmpeg; I take that frame from the
+buffer, and now the times are those of FFmpeg, which py-slowdown uses, so
+that the bookmarks of a `.slx` fall in the same place on both. I compared
+every sample with the output of FFmpeg. The Opus is the same, except where
+libopus gives values above 1 that FFmpeg, in 16 bits, cuts. The AAC has the
+same length and the same alignment, with differences of about −54 dB, the
+usual ones between two decoders. Since these readers take files from the
+internet, I also compiled them with AddressSanitizer and gave them 1,800
+files cut or damaged at random: there was no error of memory and no hang.
+A damaged packet is skipped, and the log says so once, not once for each.
+
+On the Moto g55, the sound of *Big Buck Bunny* as YouTube sends it, ten
+minutes and a half, took between 61 and 108 seconds in Opus and 105
+seconds in AAC with Android's codecs; the app's own decoders take 2.1 and
+1.4 seconds, about 300 and 470 times real time. A song of five minutes is
+whole in about a second. Android's codec, I saw then, gave 737 samples
+more of the Opus: it left out neither the pre-skip nor the padding.
+
+
 Testing
 -------
 
@@ -480,8 +530,10 @@ three speeds and in the three qualities; a semitone up; the loop without a
 gap; a seek with its ramp; the waiting while it decodes; the count-in),
 the player with an output of test (pause, seek, the end, a slower speed,
 the loop, the count-in, the sleeping of the output) and the decoders (one
-second of A 440 in MP3, FLAC and WAV, its length and its pitch, and a 5.1
-WAV mixed down to stereo), the ways of hearing (the kernels of the filters,
+second of A 440 in MP3, FLAC and WAV, in Opus in WebM and Ogg, and in AAC
+in an MP4 with its edit list and in the fragmented MP4 of DASH, its length,
+to the sample as FFmpeg gives it, and its pitch; a file cut in half; and a
+5.1 WAV mixed down to stereo), the ways of hearing (the kernels of the filters,
 the channels, the bass with and without, and that block after block gives
 the same as the whole filter at once), and the export (a valid WAV, the
 same samples at 1×, twice as long at 0.5×, a selection, and the filter's
@@ -541,7 +593,7 @@ until the download got a service of its own; the same video shared again,
 with a list, opened at once from `Music/Slowdown`.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
-documentation, Slowdown has 119 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 16,270 lines:
-4,130 of C++ in the engine, 5,730 of Kotlin in the window, 2,530 in the
+documentation, Slowdown has 121 files of its own (code, layouts, texts,
+build files, the store texts, tests and tools) with about 17,460 lines:
+5,220 of C++ in the engine, 5,740 of Kotlin in the window, 2,570 in the
 tests and 1,630 in the tools.

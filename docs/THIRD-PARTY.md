@@ -15,7 +15,10 @@ version", and so is used here under the GPL 3. Software under the Apache
 License 2.0 may be combined with a program under the GPL 3 (not with one
 under the GPL 2 only). minimp3 is dedicated to the public domain (CC0), and
 dr_flac and dr_wav may be taken under either of their two licences
-(Unlicense or MIT No Attribution). What Open from YouTube carries (below)
+(Unlicense or MIT No Attribution). libopus is under the three-clause BSD
+licence. FAAD2, like Rubber Band, is under the GPL 2 or any later version,
+and is used under the GPL 3; the copyright message that its licence asks
+for reads: "Code from FAAD2 is copyright (c) Nero AG, www.nero.com". What Open from YouTube carries (below)
 adds the Python Software Foundation License, the Mozilla Public Licence 2.0
 (of the certificates), and two builds taken from youtubedl-android, which
 is under the GPL 3 only: the APK as a whole is therefore under the GPL 3,
@@ -32,13 +35,26 @@ What the APK carries
 | [minimp3](https://github.com/lieff/minimp3) | commit `ea99364` (2026-07-27) | CC0-1.0 | lieff, dedicated to the public domain | Reads MP3 files |
 | [dr_flac](https://github.com/mackron/dr_libs) | 0.13.4 (commit `dfe8377`, 2026-08-31) | Unlicense OR MIT-0 | © 2023 David Reid | Reads FLAC files |
 | [dr_wav](https://github.com/mackron/dr_libs) | 0.14.6 (commit `dfe8377`, 2026-08-31) | Unlicense OR MIT-0 | © 2023 David Reid | Reads WAV, RF64 and AIFF files |
+| [libopus](https://opus-codec.org) | 1.6.1 | BSD-3-Clause | © 2001–2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon | Decodes Opus (in WebM and Ogg files: what YouTube sends most) |
+| [FAAD2](https://github.com/knik0/faad2) | 2.11.4 | GPL-2.0-or-later | © 2003–2005 M. Bakker, Nero AG, and the FAAD2 contributors | Decodes AAC, also HE-AAC (in MP4 and M4A files, and in Matroska) |
 | [Kotlin standard library](https://kotlinlang.org) | 2.2.10 | Apache-2.0 | © JetBrains s.r.o. and Kotlin contributors | The language of the window |
 | [LLVM libc++ and libc++abi](https://libcxx.llvm.org), of the Android NDK r29 | 29.0.14206865 | Apache-2.0 WITH LLVM-exception (older parts: NCSA, as the NDK's notice says) | The LLVM Project contributors | The C++ library, linked into the engine |
 | [Material Icons](https://github.com/google/material-design-icons) | | Apache-2.0 | © Google LLC | The shapes of the buttons (play, pause, the arrows…), drawn from its paths |
 
 The sources of Rubber Band, minimp3, dr_flac and dr_wav are in
 [`third_party/`](../third_party), each with its licence, exactly as their
-authors publish them. Only Rubber Band's own files are compiled: its
+authors publish them. Of libopus (the release `opus-1.6.1.tar.gz`, checked
+against the SHA-256 that Xiph.Org publishes) only what decodes is kept,
+unchanged: `celt/`, `silk/` with its floating-point code, `src/` and
+`include/`, with its licence and its lists of sources; not its neural
+networks (`dnn/`, 23 MB, off in its default build too), its tests or its
+demonstration programs. Of FAAD2 (the tag `2.11.4`) only the library
+(`libfaad/` and `include/neaacdec.h`) is kept, unchanged, with its
+licence; not its `faad` program. Both are compiled by
+`app/src/main/cpp/codecs.cmake`, with the definitions of their own build
+files. The readers of the containers around them (WebM and Matroska, Ogg,
+MP4 also fragmented as DASH sends it) are Slowdown's own code, written from
+the formats' specifications. Only Rubber Band's own files are compiled: its
 single-file build (`single/RubberBandSingle.cpp`, with its own FFT and
 resampler); none of the code that it carries from others (`src/ext/`:
 KissFFT, the Speex resampler, getopt…) goes into the app. The 62 files that
@@ -50,9 +66,10 @@ The launcher icon is that of py-slowdown, by Nicolas Vaughan
 
 The app uses no other library: the window is made with Android's own
 widgets, the sound goes out through Android's AAudio, and the formats that
-the app does not read itself (AAC, Opus, Vorbis, the sound of a video) are
-decoded by Android's codecs. These belong to the phone's system, not to the
-APK. The one exception is Open from YouTube, which follows.
+the app does not read itself (Vorbis, ALAC, the sound of a video in other
+codecs, and any AAC or Opus file whose container its readers do not
+understand) are decoded by Android's codecs. These belong to the phone's
+system, not to the APK. The one exception is Open from YouTube, which follows.
 
 
 What Open from YouTube carries

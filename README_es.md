@@ -35,11 +35,12 @@ Qué hace
 --------
 
 - Abre archivos de audio y el sonido de los de video: MP3, M4A/AAC, MP4,
-  FLAC, WAV, AIFF, Ogg, Opus y lo demás que Android decodifique. MP3, FLAC,
-  WAV y AIFF los decodifica la aplicación misma, una canción de cinco minutos
-  en medio segundo; lo demás, los códecs de Android, más lentos (unas diez
-  veces el tiempo real), de modo que su onda se completa en unos segundos
-  mientras ya suena. Los archivos de más de dos canales se mezclan en
+  FLAC, WAV, AIFF, Ogg, Opus, WebM y lo demás que Android decodifique. MP3,
+  FLAC, WAV, AIFF, y AAC y Opus (en archivos M4A/MP4, WebM y Ogg, como los
+  manda YouTube) los decodifica la aplicación misma, una canción de cinco
+  minutos en un segundo, más o menos; lo demás (Vorbis, ALAC…), los códecs de Android, más
+  lentos (unas diez veces el tiempo real), de modo que su onda se completa
+  en unos segundos mientras ya suena. Los archivos de más de dos canales se mezclan en
   estéreo.
 - Abre el audio de un video de YouTube o de YouTube Music desde su enlace,
   como Abrir de YouTube de py-slowdown: Compartir en la app de YouTube (o en

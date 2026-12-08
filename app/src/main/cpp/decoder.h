@@ -2,10 +2,12 @@
 // La decodificación de un archivo: open() mira sus primeros bytes y elige cómo.
 //
 // MP3, FLAC y WAV se decodifican dentro de la aplicación (minimp3, dr_flac y
-// dr_wav): con los códecs de Android cada búfer va y vuelve de otro proceso, y
-// en un Moto g55 eso deja el MP3 en unas 13 veces el tiempo real y el FLAC por
-// debajo del tiempo real. Lo demás (AAC, Opus, Vorbis, el sonido de un video…)
-// va a los códecs de Android (MediaExtractor y MediaCodec del NDK).
+// dr_wav), y también Opus (en WebM u Ogg) y AAC (en MP4 o WebM), con libopus y
+// faad2 (packets.cpp): con los códecs de Android cada búfer va y vuelve de otro
+// proceso, y en un Moto g55 eso deja el MP3 en unas 13 veces el tiempo real, el
+// AAC en unas 7 a 11 y el FLAC por debajo del tiempo real. Lo demás (Vorbis,
+// ALAC, el sonido de un video…) va a los códecs de Android (MediaExtractor y
+// MediaCodec del NDK), y también lo que los lectores propios no entienden.
 //
 // open() devuelve el decodificador cuando ya se conoce el formato (la
 // frecuencia y los canales verdaderos), con un Audio vacío; un hilo sigue
@@ -56,6 +58,10 @@ protected:
 private:
     std::vector<float> mixed_;
 };
+
+// Los contenedores de Opus y AAC que se leen en la aplicación
+enum class Container { WEBM, OGG, MP4 };
+std::unique_ptr<Decoder> open_packets(int fd, int64_t offset, int64_t length, Container container, std::string& error);
 
 std::unique_ptr<Decoder> open_codec(int fd, int64_t offset, int64_t length, std::string& error);
 
