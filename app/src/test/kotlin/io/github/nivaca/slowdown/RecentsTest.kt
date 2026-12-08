@@ -20,13 +20,25 @@ class RecentsTest {
 
     @Test
     fun theLastOpenedFirst() {
-        var list = (1..Recents.KEEP).map { recent(it, 0.5f) }
+        var list = (1..Recents.DEFAULT).map { recent(it, 0.5f) }
         list = Recents.opened(list, recent(3))  // (vuelve sin figura: se queda con la que tenía)
         assertEquals("content://x/3", list[0].uri)
         assertEquals(0.5f, list[0].summary[0], 1e-6f)
         list = Recents.opened(list, recent(99))
-        assertEquals(Recents.KEEP, list.size)
+        assertEquals(Recents.DEFAULT, list.size)
         assertEquals("content://x/99", list[0].uri)
+    }
+
+    @Test
+    fun asManyAsChosen() {
+        // Diez si no se elige otra cosa, como py-slowdown
+        val many = (1..30).map { recent(it) }
+        assertEquals(10, Recents.read(Recents.write(many)).size)
+        // Con cinco, las cinco más nuevas; leer con menos también recorta
+        val five = Recents.opened(many, recent(99), keep = 5)
+        assertEquals(listOf(99, 1, 2, 3, 4).map { "content://x/$it" }, five.map { it.uri })
+        assertEquals(3, Recents.read(Recents.write(many, 30), keep = 3).size)
+        assertEquals(30, Recents.read(Recents.write(many, 30), keep = 30).size)
     }
 
     @Test

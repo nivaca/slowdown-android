@@ -6,7 +6,7 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 2.1. Here I explain how it was made, in fourteen stages.
+the current one is 2.1. Here I explain how it was made, in fifteen stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
@@ -552,10 +552,23 @@ with the megabytes written under the title. The bar never goes back, not
 even when the download is tried again.
 
 
+15. Recent recordings in the menu
+---------------------------------
+
+The start screen listed the last eight recordings, but only while no file
+was open, and Close the file, the way back to it, was near the end of a
+long menu. py-slowdown has File > Open recent, with ten. So the menu got
+Open a recent recording, right under Open, with the same list as the start
+screen: filled each time the menu opens, the newest first, and greyed when
+a recording is gone or its permission was lost. Close the file moved up
+beside it. How many are kept is now a setting, from 5 to 30, with
+py-slowdown's ten by default; a smaller number forgets the oldest at once.
+
+
 Testing
 -------
 
-There are 81 tests. Nine are programs in C++ that test the
+There are 82 tests. Nine are programs in C++ that test the
 engine compiled for the computer, run by CTest: the audio in memory (its
 chunks, reading across them, the peaks of the waveform), the renderer (the
 copy bit for bit at 1×; the length and the pitch of the stretched sound at
@@ -577,7 +590,7 @@ py-tuner's tests (open strings, a weak or missing fundamental, the
 inharmonicity, noise and silence without pitch, the notes of a melody
 tracked with one thread and with four, a note to a hundredth of a cent, a
 chord, the tone without clicks, and the tone sounding while the player is
-paused). Fifty-two tests in Kotlin, run on the JVM, check the
+paused). Fifty-three tests in Kotlin, run on the JVM, check the
 `.slx` (that one written by py-slowdown is read, that what is written is
 read back, the numbers written as Python writes them, the names of the
 files and how the right one is found, the whole file repeated), the
@@ -586,7 +599,7 @@ factors, that the licences in the app, in `LICENSES/` and in the documents
 agree, how their texts are fitted to the screen, the `.slx` in any folder,
 the rules of the count-in and its bars and beats, the equalizer's curve,
 its presets and its place in the `.slx`, the
-recent recordings, where a pause goes back to, the names and cents of the
+recent recordings (as many as chosen), where a pause goes back to, the names and cents of the
 notes, the `<pitch>` of the `.slx`, compared with one written by
 py-slowdown 2.0, and Open from YouTube with the cases of py-slowdown's
 tests (the links of a video, of YouTube Music, of a list and with what
@@ -629,6 +642,6 @@ with a list, opened at once from `Music/Slowdown`.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
 documentation, Slowdown has 121 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 17,690 lines:
-5,220 of C++ in the engine, 5,910 of Kotlin in the window, 2,620 in the
+build files, the store texts, tests and tools) with about 17,750 lines:
+5,220 of C++ in the engine, 5,960 of Kotlin in the window, 2,630 in the
 tests and 1,630 in the tools.

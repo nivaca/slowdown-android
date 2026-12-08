@@ -4,6 +4,14 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
+## Sin publicar
+
+- Menú > Abrir una grabación reciente, como en py-slowdown: las grabaciones
+  de la pantalla de inicio, la más nueva primero, en gris si ya no están.
+  Menú > Cuántas grabaciones recientes elige cuántas se recuerdan, de 5 a
+  30; diez si no se elige (eran ocho, fijas).
+- Menú > Cerrar el archivo subió, bajo Abrir de YouTube.
+
 ## 2.1 — 2026-12-07
 
 - El AAC y el Opus los decodifica la aplicación misma, con

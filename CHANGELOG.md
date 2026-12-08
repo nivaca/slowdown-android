@@ -4,6 +4,14 @@ All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
 [GitHub](https://github.com/nivaca/slowdown-android).
 
+## Unreleased
+
+- Menu > Open a recent recording, as in py-slowdown: the recordings of the
+  start screen, the newest first, greyed if no longer there. Menu > Recent
+  recordings listed chooses how many are kept, from 5 to 30; 10 by default
+  (it was 8, fixed).
+- Menu > Close the file moved up, under Open from YouTube.
+
 ## 2.1 — 2026-12-07
 
 - AAC and Opus are decoded by the app itself, with

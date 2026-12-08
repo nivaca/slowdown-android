@@ -3,7 +3,12 @@
     <item android:id="@+id/open" android:icon="@drawable/ic_open" android:title="@string/open"
         android:showAsAction="always" />
     <!-- El audio de un video de YouTube, descargado con yt-dlp, como Archivo > Abrir de YouTube de py-slowdown -->
+    <!-- Las grabaciones de hace poco, como Archivo > Abrir reciente de py-slowdown; se llena al abrir el menú -->
+    <item android:id="@+id/open_recent" android:title="@string/open_recent">
+        <menu />
+    </item>
     <item android:id="@+id/open_youtube" android:title="@string/open_youtube" />
+    <item android:id="@+id/close" android:title="@string/close" />
     <item android:id="@+id/hear" android:title="@string/hear">
         <menu>
             <group android:id="@+id/hear_channels" android:checkableBehavior="single">
@@ -56,6 +61,7 @@
         <menu />
     </item>
     <item android:id="@+id/skip" android:title="@string/skip_length" />
+    <item android:id="@+id/recent_count" android:title="@string/recent_count" />
     <!-- El tamaño de las perillas y los botones -->
     <item android:id="@+id/control_size" android:title="@string/control_size">
         <menu>
@@ -71,7 +77,6 @@
     <item android:id="@+id/export_slx" android:title="@string/export_slx" />
     <item android:id="@+id/import_slx" android:title="@string/import_slx" />
     <item android:id="@+id/slx_folder" android:title="@string/slx_folder" />
-    <item android:id="@+id/close" android:title="@string/close" />
     <item android:id="@+id/update_ytdlp" android:title="@string/update_ytdlp" />
     <item android:id="@+id/licenses" android:title="@string/licenses" />
     <item android:id="@+id/about" android:title="@string/about" />

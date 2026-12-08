@@ -1082,10 +1082,40 @@ class MainActivity : Activity(), WaveformView.Listener {
 
     private var summarized = false  // si la de ahora ya tiene su figura
 
-    private fun recents() = Recents.read(prefs.getString("recents", null))
+    // Cuántas se recuerdan: lo elegido en el menú, o diez
+    private fun recentCount() = prefs.getInt("recent_count", Recents.DEFAULT)
+
+    private fun recents() = Recents.read(prefs.getString("recents", null), recentCount())
 
     private fun remember(recent: Recent) {
-        prefs.edit().putString("recents", Recents.write(Recents.opened(recents(), recent))).apply()
+        val keep = recentCount()
+        prefs.edit().putString("recents", Recents.write(Recents.opened(recents(), recent, keep), keep)).apply()
+    }
+
+    // Menu > Open a recent recording: the same list as the start screen, the newest first; grey the ones that
+    // are no longer there (deleted, or their permission gone), as on the start screen
+    private fun fillRecent(menu: Menu) {
+        val list = menu.findItem(R.id.open_recent)?.subMenu ?: return
+        list.clear()
+        val recents = recents()
+        recents.forEachIndexed { i, r -> enable(list.add(Menu.NONE, RECENT_ITEM + i, i, r.name), reachable(Uri.parse(r.uri))) }
+        if (recents.isEmpty()) list.add(Menu.NONE, Menu.NONE, 0, R.string.none_recent).isEnabled = false
+    }
+
+    // Menu > Recent recordings listed: 5 to 30; a smaller number forgets the oldest at once
+    private fun chooseRecentCount() {
+        val choices = Recents.CHOICES
+        AlertDialog.Builder(this)
+            .setTitle(R.string.recent_count)
+            .setSingleChoiceItems(choices.map { it.toString() }.toTypedArray(), choices.indexOf(recentCount())) { dialog, which ->
+                val keep = choices[which]
+                val kept = recents().take(keep)
+                prefs.edit().putInt("recent_count", keep).putString("recents", Recents.write(kept, keep)).apply()
+                // (sin archivo, la pantalla de inicio muestra ya la lista nueva)
+                if (!loaded) showEmpty()
+                dialog.dismiss()
+            }
+            .show()
     }
 
     // La figura de la onda de lo abierto, cuando está leído hasta su final
@@ -2313,6 +2343,7 @@ class MainActivity : Activity(), WaveformView.Listener {
     // (cada vez que se abre: la pausa cambia sin que el menú lo sepa)
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         updateMenu()
+        fillRecent(menu)
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -2345,6 +2376,9 @@ class MainActivity : Activity(), WaveformView.Listener {
                 Engine.setQuality(quality)
                 updateMenu()
             }
+            in RECENT_ITEM until RECENT_ITEM + Recents.CHOICES.max() ->
+                recents().getOrNull(item.itemId - RECENT_ITEM)?.let { open(Uri.parse(it.uri)) }
+            R.id.recent_count -> chooseRecentCount()
             in BOOST_ITEM until BOOST_ITEM + BOOSTS.size -> setBoostFactor(BOOSTS[item.itemId - BOOST_ITEM])
             in TUNING_ITEM until TUNING_ITEM + Notes.TUNINGS.size -> setTuning(Notes.TUNINGS[item.itemId - TUNING_ITEM])
             R.id.find_note_item -> findNote()
@@ -2652,6 +2686,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         const val DEFAULT_CONTROL_SIZE = "large"
         private const val TUNING_GROUP = 11
         private const val TUNING_ITEM = 200
+        private const val RECENT_ITEM = 300  // las grabaciones de Abrir una grabación reciente
         // Las notas que el menú de la perilla de la nota del tono ofrece: el Do y el La de cada octava
         val TONE_CHOICES = (Notes.LOWEST_TONE..Notes.HIGHEST_TONE).filter { Math.floorMod(it, 12) in setOf(0, 9) }
 
