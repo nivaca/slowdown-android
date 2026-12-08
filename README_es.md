@@ -76,7 +76,7 @@ Qué hace
   una con una figura pequeña de su onda; un toque abre una. La misma lista
   está en menú > Abrir una grabación reciente; menú > Lista de grabaciones
   recientes… fija cuántas se recuerdan (de 5 a 30; diez si no) y puede
-  vaciarla. Menú > Cerrar
+  vaciarla, como la última opción de Abrir una grabación reciente. Menú > Cerrar
   el archivo vuelve a esa lista.
 - El reloj cambia con un toque: el tiempo tocado, el que falta y, con un
   primer pulso, el compás y el pulso.

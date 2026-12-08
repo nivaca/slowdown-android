@@ -10,7 +10,8 @@ Los cambios de Slowdown, la versión para Android de
   de la pantalla de inicio, la más nueva primero, en gris si ya no están.
   Menú > Lista de grabaciones recientes… elige cuántas se recuerdan, de 5 a
   30; diez si no se elige (eran ocho, fijas), y vacía la lista, después de
-  preguntar.
+  preguntar; también lo hace Vaciar la lista, la última opción de Abrir una
+  grabación reciente.
 - Menú > Cerrar el archivo subió, bajo Abrir de YouTube.
 
 ## 2.1 — 2026-12-07

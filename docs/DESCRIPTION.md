@@ -563,8 +563,8 @@ screen: filled each time the menu opens, the newest first, and greyed when
 a recording is gone or its permission was lost. Close the file moved up
 beside it. How many are kept is now a setting, from 5 to 30, with
 py-slowdown's ten by default; a smaller number forgets the oldest at once.
-The same dialog clears the list, after asking, and leaves the files and
-their `.slx` alone.
+The same dialog clears the list, and so does the last item of the
+submenu, both after asking; the files and their `.slx` are left alone.
 
 
 Testing

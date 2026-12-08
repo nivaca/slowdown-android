@@ -1100,6 +1100,8 @@ class MainActivity : Activity(), WaveformView.Listener {
         val recents = recents()
         recents.forEachIndexed { i, r -> enable(list.add(Menu.NONE, RECENT_ITEM + i, i, r.name), reachable(Uri.parse(r.uri))) }
         if (recents.isEmpty()) list.add(Menu.NONE, Menu.NONE, 0, R.string.none_recent).isEnabled = false
+        // Al final, en un grupo aparte, vaciar la lista (pregunta antes)
+        else list.add(RECENT_CLEAR_GROUP, RECENT_CLEAR, recents.size, R.string.clear_recent)
     }
 
     // Menu > Recent recordings list: how many are kept (5 to 30; a smaller number forgets the oldest at once),
@@ -2397,6 +2399,7 @@ class MainActivity : Activity(), WaveformView.Listener {
             in RECENT_ITEM until RECENT_ITEM + Recents.CHOICES.max() ->
                 recents().getOrNull(item.itemId - RECENT_ITEM)?.let { open(Uri.parse(it.uri)) }
             R.id.recent_count -> chooseRecentCount()
+            RECENT_CLEAR -> clearRecent()
             in BOOST_ITEM until BOOST_ITEM + BOOSTS.size -> setBoostFactor(BOOSTS[item.itemId - BOOST_ITEM])
             in TUNING_ITEM until TUNING_ITEM + Notes.TUNINGS.size -> setTuning(Notes.TUNINGS[item.itemId - TUNING_ITEM])
             R.id.find_note_item -> findNote()
@@ -2705,6 +2708,8 @@ class MainActivity : Activity(), WaveformView.Listener {
         private const val TUNING_GROUP = 11
         private const val TUNING_ITEM = 200
         private const val RECENT_ITEM = 300  // las grabaciones de Abrir una grabación reciente
+        private const val RECENT_CLEAR = 299  // y, al final de ellas, Vaciar la lista
+        private const val RECENT_CLEAR_GROUP = 12
         // Las notas que el menú de la perilla de la nota del tono ofrece: el Do y el La de cada octava
         val TONE_CHOICES = (Notes.LOWEST_TONE..Notes.HIGHEST_TONE).filter { Math.floorMod(it, 12) in setOf(0, 9) }
 

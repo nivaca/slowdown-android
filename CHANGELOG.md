@@ -9,7 +9,8 @@ All notable changes to Slowdown, the Android version of
 - Menu > Open a recent recording, as in py-slowdown: the recordings of the
   start screen, the newest first, greyed if no longer there. Menu > Recent
   recordings list… chooses how many are kept, from 5 to 30, 10 by default
-  (it was 8, fixed), and clears the list, after asking.
+  (it was 8, fixed), and clears the list, after asking; so does Clear the list, the last item
+  of Open a recent recording.
 - Menu > Close the file moved up, under Open from YouTube.
 
 ## 2.1 — 2026-12-07
