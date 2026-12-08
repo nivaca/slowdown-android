@@ -18,29 +18,29 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class YoutubeTest {
-    private val id = "1ORFirKSpXs"
+    private val id = "Ab3_cD4-eF5"
 
     @Test
     fun theVideoOfALink() {
         val links = listOf(
-            "https://www.youtube.com/watch?v=1ORFirKSpXs&list=RD1ORFirKSpXs" to id,
+            "https://www.youtube.com/watch?v=Ab3_cD4-eF5&list=RDAb3_cD4-eF5" to id,
             // (lo que YouTube añade después, de la radio o de la búsqueda, no cuenta)
-            "https://www.youtube.com/watch?v=1ORFirKSpXs&list=RD1ORFirKSpXs&start_radio=1" +
+            "https://www.youtube.com/watch?v=Ab3_cD4-eF5&list=RDAb3_cD4-eF5&start_radio=1" +
                 "&pp=ygUQY29sdHJhbmUgbGliZXJpYaAHAQ%3D%3D" to id,
-            "https://www.youtube.com/watch?list=RD1ORFirKSpXs&start_radio=1&v=1ORFirKSpXs&pp=ygUQ%3D%3D" to id,
-            "https://music.youtube.com/watch?v=1ORFirKSpXs&list=RD1ORFirKSpXs&si=Xy_1-2&feature=share" to id,
-            "https://music.youtube.com/watch?v=1ORFirKSpXs&si=abc" to id,
-            "youtube.com/watch?v=1ORFirKSpXs" to id,
-            "  https://youtu.be/1ORFirKSpXs?t=42 " to id,
-            "https://m.youtube.com/watch?feature=share&v=1ORFirKSpXs" to id,
-            "https://www.youtube.com/shorts/1ORFirKSpXs" to id,
-            "https://www.youtube-nocookie.com/embed/1ORFirKSpXs" to id,
-            "https://www.youtube.com/playlist?list=RD1ORFirKSpXs" to null,
+            "https://www.youtube.com/watch?list=RDAb3_cD4-eF5&start_radio=1&v=Ab3_cD4-eF5&pp=ygUQ%3D%3D" to id,
+            "https://music.youtube.com/watch?v=Ab3_cD4-eF5&list=RDAb3_cD4-eF5&si=Xy_1-2&feature=share" to id,
+            "https://music.youtube.com/watch?v=Ab3_cD4-eF5&si=abc" to id,
+            "youtube.com/watch?v=Ab3_cD4-eF5" to id,
+            "  https://youtu.be/Ab3_cD4-eF5?t=42 " to id,
+            "https://m.youtube.com/watch?feature=share&v=Ab3_cD4-eF5" to id,
+            "https://www.youtube.com/shorts/Ab3_cD4-eF5" to id,
+            "https://www.youtube-nocookie.com/embed/Ab3_cD4-eF5" to id,
+            "https://www.youtube.com/playlist?list=RDAb3_cD4-eF5" to null,
             "https://www.youtube.com/watch?v=short" to null,
-            "https://notyoutube.com/watch?v=1ORFirKSpXs" to null,
-            "https://vimeo.com/1ORFirKSpXs" to null,
-            "ftp://youtube.com/watch?v=1ORFirKSpXs" to null,
-            "/home/me/Liberia.mp3" to null,
+            "https://notyoutube.com/watch?v=Ab3_cD4-eF5" to null,
+            "https://vimeo.com/Ab3_cD4-eF5" to null,
+            "ftp://youtube.com/watch?v=Ab3_cD4-eF5" to null,
+            "/home/me/song.mp3" to null,
             "" to null,
             "two words" to null,
         )
@@ -50,8 +50,8 @@ class YoutubeTest {
     @Test
     fun theLinkInWhatIsShared() {
         // The YouTube app shares the link alone; a browser, sometimes the title before it
-        assertEquals("https://youtu.be/1ORFirKSpXs?si=abc", Youtube.linkIn("https://youtu.be/1ORFirKSpXs?si=abc"))
-        assertEquals("https://youtu.be/1ORFirKSpXs", Youtube.linkIn("Liberia - John Coltrane\nhttps://youtu.be/1ORFirKSpXs"))
+        assertEquals("https://youtu.be/Ab3_cD4-eF5?si=abc", Youtube.linkIn("https://youtu.be/Ab3_cD4-eF5?si=abc"))
+        assertEquals("https://youtu.be/Ab3_cD4-eF5", Youtube.linkIn("A song - Its author\nhttps://youtu.be/Ab3_cD4-eF5"))
         assertNull(Youtube.linkIn("https://vimeo.com/1 and nothing else"))
         assertNull(Youtube.linkIn(""))
     }
@@ -59,7 +59,7 @@ class YoutubeTest {
     @Test
     fun theArgumentsAskForTheVideoAlone() {
         val args = Youtube.arguments(id, "/music")
-        assertEquals("https://www.youtube.com/watch?v=1ORFirKSpXs", args.last())
+        assertEquals("https://www.youtube.com/watch?v=Ab3_cD4-eF5", args.last())
         assertTrue("--no-playlist" in args && "--ignore-config" in args)
         assertEquals("bestaudio/best", args[args.indexOf("-f") + 1])
         assertEquals("/music", args[args.indexOf("-P") + 1])
@@ -72,7 +72,7 @@ class YoutubeTest {
     fun theFastTryAsksTheVisionosClientAlone() {
         val fast = Youtube.arguments(id, "/music", Youtube.runtime("/lib/libqjs.so"), fast = true)
         assertEquals("youtube:player_client=visionos;skip=hls", fast[fast.indexOf("--extractor-args") + 1])
-        assertEquals("https://www.youtube.com/watch?v=1ORFirKSpXs", fast.last())
+        assertEquals("https://www.youtube.com/watch?v=Ab3_cD4-eF5", fast.last())
         // (sin él, los clientes de yt-dlp, como en el escritorio)
         assertFalse("--extractor-args" in Youtube.arguments(id, "/music"))
     }
@@ -88,7 +88,7 @@ class YoutubeTest {
     fun thePhasesOfYtDlpLines() {
         assertEquals(Youtube.Phase.READING, Youtube.phaseOf("[youtube] Extracting URL: https://www.youtube.com/watch?v=x"))
         assertEquals(Youtube.Phase.SOLVING, Youtube.phaseOf("[youtube] [jsc:quickjs] Solving JS challenges using quickjs"))
-        assertEquals(Youtube.Phase.DOWNLOADING, Youtube.phaseOf("[info] dQw4w9WgXcQ: Downloading 1 format(s): 251"))
+        assertEquals(Youtube.Phase.DOWNLOADING, Youtube.phaseOf("[info] Ab3_cD4-eF5: Downloading 1 format(s): 251"))
         assertEquals(Youtube.Phase.DOWNLOADING, Youtube.phaseOf("[download] Destination: /x/y.webm"))
         assertNull(Youtube.phaseOf("WARNING: something"))
     }
@@ -141,13 +141,13 @@ class YoutubeTest {
 
     @Test
     fun whatIsADownloadOfTheVideo() {
-        assertTrue(Youtube.isDownloadOf("Liberia [1ORFirKSpXs].webm", id))
+        assertTrue(Youtube.isDownloadOf("A song [Ab3_cD4-eF5].webm", id))
         // (MediaStore puede cambiar la extensión según el tipo)
-        assertTrue(Youtube.isDownloadOf("Liberia [1ORFirKSpXs].weba", id))
-        assertFalse(Youtube.isDownloadOf("Liberia [1ORFirKSpXs].webm.part", id))
-        assertFalse(Youtube.isDownloadOf("Liberia [1ORFirKSpXs].slx", id))
-        assertFalse(Youtube.isDownloadOf("Liberia [1ORFirKSpXX].webm", id))
-        assertFalse(Youtube.isDownloadOf("Liberia [1ORFirKSpXs]", id))
+        assertTrue(Youtube.isDownloadOf("A song [Ab3_cD4-eF5].weba", id))
+        assertFalse(Youtube.isDownloadOf("A song [Ab3_cD4-eF5].webm.part", id))
+        assertFalse(Youtube.isDownloadOf("A song [Ab3_cD4-eF5].slx", id))
+        assertFalse(Youtube.isDownloadOf("A song [1ORFirKSpXX].webm", id))
+        assertFalse(Youtube.isDownloadOf("A song [Ab3_cD4-eF5]", id))
     }
 
     @Test

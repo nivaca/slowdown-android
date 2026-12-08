@@ -511,9 +511,9 @@ internet, I also compiled them with AddressSanitizer and gave them 1,800
 files cut or damaged at random: there was no error of memory and no hang.
 A damaged packet is skipped, and the log says so once, not once for each.
 
-On the Moto g55, the sound of *Big Buck Bunny* as YouTube sends it, ten
-minutes and a half, took between 61 and 108 seconds in Opus and 105
-seconds in AAC with Android's codecs; the app's own decoders take 2.1 and
+On the Moto g55, a recording of ten minutes and a half, as YouTube sends
+it, took between 61 and 108 seconds in Opus and 105 seconds in AAC with
+Android's codecs; the app's own decoders take 2.1 and
 1.4 seconds, about 300 and 470 times real time. A song of five minutes is
 whole in about a second. Android's codec, I saw then, gave 737 samples
 more of the Opus: it left out neither the pre-skip nor the padding.
@@ -542,7 +542,7 @@ clients, as before. yt-dlp now runs from an unpacked copy of its zip,
 made again whenever the zip changes, where Python keeps the 107 modules
 that it compiles on the first run; an update still goes through the zip,
 which is what yt-dlp knows how to replace. On the phone a song now takes
-about four seconds, and the film of ten minutes about ten.
+about four seconds, and the recording of ten minutes about ten.
 
 The bar shows the whole of it. yt-dlp's lines tell the phase (starting,
 reading the video's page, solving the challenge, downloading); the phases
