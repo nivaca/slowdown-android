@@ -69,6 +69,60 @@ class YoutubeTest {
     }
 
     @Test
+    fun theFastTryAsksTheVisionosClientAlone() {
+        val fast = Youtube.arguments(id, "/music", Youtube.runtime("/lib/libqjs.so"), fast = true)
+        assertEquals("youtube:player_client=visionos;skip=hls", fast[fast.indexOf("--extractor-args") + 1])
+        assertEquals("https://www.youtube.com/watch?v=1ORFirKSpXs", fast.last())
+        // (sin él, los clientes de yt-dlp, como en el escritorio)
+        assertFalse("--extractor-args" in Youtube.arguments(id, "/music"))
+    }
+
+    @Test
+    fun theBytesOfAProgressLine() {
+        assertEquals(1024L to 3433755L, Youtube.bytes("1024 3433755 NA"))
+        assertEquals(50L to 100L, Youtube.bytes("50 NA 100.0"))
+        assertNull(Youtube.bytes("50 NA NA"))
+    }
+
+    @Test
+    fun thePhasesOfYtDlpLines() {
+        assertEquals(Youtube.Phase.READING, Youtube.phaseOf("[youtube] Extracting URL: https://www.youtube.com/watch?v=x"))
+        assertEquals(Youtube.Phase.SOLVING, Youtube.phaseOf("[youtube] [jsc:quickjs] Solving JS challenges using quickjs"))
+        assertEquals(Youtube.Phase.DOWNLOADING, Youtube.phaseOf("[info] dQw4w9WgXcQ: Downloading 1 format(s): 251"))
+        assertEquals(Youtube.Phase.DOWNLOADING, Youtube.phaseOf("[download] Destination: /x/y.webm"))
+        assertNull(Youtube.phaseOf("WARNING: something"))
+    }
+
+    @Test
+    fun theBarMovesOnAndNeverBack() {
+        val p = Youtube.Progress(0)
+        // Python arranca: el tiempo mueve la barra, sin pasar del fin de la fase
+        val a = p.at(1000)
+        assertTrue(a > 0.0 && a < 0.15)
+        assertTrue(p.at(60_000) <= 0.15 + 1e-9)
+        p.line("[youtube] Extracting URL: https://www.youtube.com/watch?v=x", 60_000)
+        assertEquals(Youtube.Phase.READING, p.phase)
+        val b = p.at(61_000)
+        assertTrue(b > a && b < 0.30)
+        // Una línea de una fase anterior no la hace volver
+        p.line("[youtube] x: Downloading webpage", 61_000)
+        assertEquals(Youtube.Phase.READING, p.phase)
+        // La descarga: lo que queda, por bytes
+        val start = p.at(62_000)
+        p.bytes(0, 1000, 62_000)
+        assertEquals(Youtube.Phase.DOWNLOADING, p.phase)
+        p.bytes(500, 1000, 62_500)
+        assertEquals(start + (1 - start) / 2, p.at(62_500), 1e-9)
+        // Otra vez, con los clientes lentos: la barra se queda donde estaba, y vuelve a avanzar
+        val before = p.at(63_000)
+        p.again(63_000)
+        assertEquals(Youtube.Phase.SOLVING, p.phase)
+        assertEquals(before, p.at(63_000), 1e-9)
+        p.bytes(1000, 1000, 80_000)
+        assertEquals(1.0, p.at(80_000), 1e-9)
+    }
+
+    @Test
     fun theShareDownloaded() {
         assertEquals(0.25, Youtube.share("50 200 NA")!!, 1e-12)
         assertEquals(0.5, Youtube.share("50 NA 100")!!, 1e-12)  // (sin total: el calculado)

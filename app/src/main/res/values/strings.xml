@@ -234,6 +234,10 @@ The stretching is done by the Rubber Band Library, © Particular Programs Ltd. (
     <string name="preparing_ytdlp">Preparing yt-dlp (only the first time)…</string>
     <string name="downloading_youtube">Downloading from YouTube…</string>
     <string name="downloading_title">Downloading %1$s…</string>
+    <string name="ytdlp_starting">Starting yt-dlp…</string>
+    <string name="ytdlp_reading">Reading the video’s page…</string>
+    <string name="ytdlp_solving">Solving YouTube’s challenge (this takes a while)…</string>
+    <string name="downloading_bytes">%1$s of %2$s MB</string>
     <string name="downloaded_youtube">Downloaded from YouTube (%1$s)</string>
     <string name="cannot_download">Cannot download %1$s:\n%2$s</string>
     <string name="youtube_old">YouTube changes often, and an old yt-dlp stops working: updating it may help.</string>

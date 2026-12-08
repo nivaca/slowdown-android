@@ -233,6 +233,10 @@ El estiramiento lo hace la biblioteca Rubber Band, © Particular Programs Ltd. (
     <string name="preparing_ytdlp">Preparando yt-dlp (solo la primera vez)…</string>
     <string name="downloading_youtube">Descargando de YouTube…</string>
     <string name="downloading_title">Descargando %1$s…</string>
+    <string name="ytdlp_starting">Iniciando yt-dlp…</string>
+    <string name="ytdlp_reading">Leyendo la página del video…</string>
+    <string name="ytdlp_solving">Resolviendo el acertijo de YouTube (tarda un poco)…</string>
+    <string name="downloading_bytes">%1$s de %2$s MB</string>
     <string name="downloaded_youtube">Descargado de YouTube (%1$s)</string>
     <string name="cannot_download">No se puede descargar %1$s:\n%2$s</string>
     <string name="youtube_old">YouTube cambia a menudo, y un yt-dlp viejo deja de funcionar: ponerlo al día puede servir.</string>

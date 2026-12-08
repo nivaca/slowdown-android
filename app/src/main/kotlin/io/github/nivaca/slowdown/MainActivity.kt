@@ -28,6 +28,7 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -832,37 +833,50 @@ class MainActivity : Activity(), WaveformView.Listener {
         fetching = true
         ytdlp.begin()
         val first = ytdlp.needsPreparing()
-        val (dialog, bar, line) = youtubeProgress(getString(if (first) R.string.preparing_ytdlp else R.string.downloading_youtube))
+        val progress = Youtube.Progress(SystemClock.elapsedRealtime(),
+            if (first) Youtube.Phase.PREPARING else Youtube.Phase.STARTING)
+        val (dialog, bar, line) = youtubeProgress(getString(if (first) R.string.preparing_ytdlp else R.string.ytdlp_starting))
+        bar.isIndeterminate = false
         // (con el servicio, la descarga sigue aunque se vuelva a YouTube o se apague la pantalla)
         DownloadService.start(this, line.text.toString())
         var audio = ""
-        var shown = -1  // (la notificación cambia con cada milésima entera, no con cada línea)
-        thread(name = "youtube") {
-            val result = runCatching {
-                if (first) {
-                    ytdlp.prepare()
-                    handler.post {
-                        line.text = getString(R.string.downloading_youtube)
-                        if (fetching) DownloadService.update(this, line.text.toString(), null)
+        val title = java.util.concurrent.atomic.AtomicReference<String?>(null)
+        var shown = -1  // (la notificación cambia con cada centésima entera, no con cada línea)
+        // Cada 200 ms: la barra, la fase en palabras y, al descargar, los MB
+        val tick = object : Runnable {
+            override fun run() {
+                if (!fetching || isDestroyed) return
+                val at = progress.at(SystemClock.elapsedRealtime())
+                bar.progress = (at * 1000).toInt()
+                val name = title.get()
+                line.text = when (progress.phase) {
+                    Youtube.Phase.PREPARING -> getString(R.string.preparing_ytdlp)
+                    Youtube.Phase.STARTING -> getString(R.string.ytdlp_starting)
+                    Youtube.Phase.READING -> getString(R.string.ytdlp_reading)
+                    Youtube.Phase.SOLVING -> getString(R.string.ytdlp_solving)
+                    Youtube.Phase.DOWNLOADING -> {
+                        val head = if (name != null) getString(R.string.downloading_title, name)
+                                   else getString(R.string.downloading_youtube)
+                        if (progress.total > 0) head + "\n" + getString(R.string.downloading_bytes,
+                            megabytes(progress.done), megabytes(progress.total)) else head
                     }
                 }
-                val file = ytdlp.download(id,
-                    progress = { share ->
-                        handler.post {
-                            bar.isIndeterminate = false
-                            bar.progress = (share * 1000).toInt()
-                            if (fetching && bar.progress / 10 != shown) {
-                                shown = bar.progress / 10
-                                DownloadService.update(this, line.text.toString(), share)
-                            }
-                        }
-                    },
-                    titled = { title -> handler.post { line.text = getString(R.string.downloading_title, title) } },
-                    heard = { audio = it })
+                if ((at * 100).toInt() != shown) {
+                    shown = (at * 100).toInt()
+                    DownloadService.update(this@MainActivity, line.text.toString().substringBefore("\n"), at)
+                }
+                handler.postDelayed(this, 200)
+            }
+        }
+        handler.post(tick)
+        thread(name = "youtube") {
+            val result = runCatching {
+                val file = ytdlp.download(id, progress, titled = { title.set(it) }, heard = { audio = it })
                 YtDlp.keep(this, file)
             }
             handler.post {
                 fetching = false
+                handler.removeCallbacks(tick)
                 DownloadService.stop(this)
                 if (isDestroyed) return@post
                 dialog.dismiss()
@@ -874,6 +888,9 @@ class MainActivity : Activity(), WaveformView.Listener {
             }
         }
     }
+
+    // Bytes as megabytes with one decimal, in the language of the phone (3.4, or 3,4 in Spanish)
+    private fun megabytes(bytes: Long) = String.format(java.util.Locale.getDefault(), "%.1f", bytes / 1e6)
 
     // What went wrong; and, only when yt-dlp failed in a way a newer one may not, the offer to update it
     // (YouTube changes often). The network, a private video or the saving are not yt-dlp's fault.

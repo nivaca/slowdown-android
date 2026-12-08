@@ -76,7 +76,8 @@ object Youtube {
 
     /** yt-dlp's arguments to save the audio of video ID in FOLDER, with the JavaScript RUNTIME option, and to
      * tell us, one line each, its title, its audio, how much it has downloaded and where the file ended up. */
-    fun arguments(id: String, folder: String, runtime: List<String> = emptyList()): List<String> = runtime + listOf(
+    fun arguments(id: String, folder: String, runtime: List<String> = emptyList(), fast: Boolean = false): List<String> =
+        runtime + (if (fast) FAST else emptyList()) + listOf(
         "--no-playlist", "--no-mtime", "--newline", "--no-colors", "--ignore-config", "--no-simulate",
         // (el mejor audio, tal cual; si no lo hay aparte, el video entero, que también se lee)
         "-f", "bestaudio/best",
@@ -92,6 +93,11 @@ object Youtube {
         "--", watchUrl(id),
     )
 
+    /** The first try, which asks YouTube's visionos client alone: it gives the same audio without the JavaScript
+     * challenge, which QuickJS takes 10 to 15 s to solve on a phone, and without the list of the HLS formats. If it
+     * fails, the download is tried again with yt-dlp's own clients. */
+    val FAST = listOf("--extractor-args", "youtube:player_client=visionos;skip=hls")
+
     /** yt-dlp's option for QuickJS at PATH, its JavaScript runtime here. */
     fun runtime(path: String) = listOf("--js-runtimes", "quickjs:$path")
 
@@ -106,6 +112,106 @@ object Youtube {
             if (t > 0) return minOf(1.0, done / t)
         }
         return null
+    }
+
+    /** The bytes downloaded and the total (or what yt-dlp estimates) that a progress line of ours says, or null. */
+    fun bytes(line: String): Pair<Long, Long>? {
+        val words = line.trim().split(Regex("\\s+"))
+        val done = words.getOrNull(0)?.toDoubleOrNull() ?: return null
+        val total = words.drop(1).take(2).firstNotNullOfOrNull { w -> w.toDoubleOrNull()?.takeIf { it > 0 } } ?: return null
+        return done.toLong() to total.toLong()
+    }
+
+    /** What a download is doing, in the order it does it. */
+    enum class Phase { PREPARING, STARTING, READING, SOLVING, DOWNLOADING }
+
+    /** The phase that a line of yt-dlp begins, or null. */
+    fun phaseOf(line: String): Phase? = when {
+        line.startsWith("[download] Destination") || line.startsWith("[info]") && "Downloading" in line ->
+            Phase.DOWNLOADING
+        "Solving JS challenges" in line -> Phase.SOLVING
+        line.startsWith("[youtube]") -> Phase.READING
+        else -> null
+    }
+
+    /**
+     * Where a download is, from 0 to 1, for its bar. The phases that say nothing while they last (Python starting,
+     * the video's page, the challenge) move the bar by time, ever more slowly toward their end; the download moves
+     * it by bytes over what is left. It never goes back, also when the download is tried again. NOW is in
+     * milliseconds, from any clock.
+     */
+    class Progress(now: Long, first: Phase = Phase.STARTING) {
+        var phase = first
+            private set
+        var done = 0L
+            private set
+        var total = 0L
+            private set
+        private var since = now
+        private var base = 0.0
+        private var shown = 0.0
+
+        // Hasta dónde llega cada fase que avanza por tiempo, y en cuántos segundos hace casi dos tercios de eso
+        private fun end(p: Phase) = when (p) {
+            Phase.PREPARING -> 0.10
+            Phase.STARTING -> 0.15
+            Phase.READING -> 0.30
+            Phase.SOLVING -> 0.60
+            Phase.DOWNLOADING -> 1.0
+        }
+        private fun pace(p: Phase) = when (p) {
+            Phase.PREPARING -> 6.0
+            Phase.STARTING -> 2.0
+            Phase.READING -> 1.5
+            Phase.SOLVING -> 10.0
+            Phase.DOWNLOADING -> 1.0
+        }
+
+        /** A line of yt-dlp: its phase, if it begins a later one. */
+        @Synchronized
+        fun line(line: String, now: Long) {
+            val p = phaseOf(line) ?: return
+            if (p.ordinal > phase.ordinal) enter(p, now)
+        }
+
+        /** The download is tried again (with the slower clients): the challenge comes, the bar stays. */
+        @Synchronized
+        fun again(now: Long) {
+            done = 0
+            total = 0
+            enter(Phase.SOLVING, now, force = true)
+        }
+
+        @Synchronized
+        fun enter(p: Phase, now: Long, force: Boolean = false) {
+            if (!force && p.ordinal <= phase.ordinal) return
+            base = at(now)
+            phase = p
+            since = now
+        }
+
+        /** Bytes downloaded, of TOTAL. */
+        @Synchronized
+        fun bytes(done: Long, total: Long, now: Long) {
+            if (phase != Phase.DOWNLOADING) enter(Phase.DOWNLOADING, now)
+            this.done = done
+            this.total = total
+        }
+
+        /** Where the bar is at NOW. */
+        @Synchronized
+        fun at(now: Long): Double {
+            val value = if (phase == Phase.DOWNLOADING) {
+                if (total > 0) base + (1 - base) * minOf(1.0, done.toDouble() / total) else base
+            } else {
+                // (por tiempo: se acerca al final de la fase sin llegar nunca)
+                val t = (now - since).coerceAtLeast(0) / 1000.0
+                val goal = maxOf(base, end(phase))
+                base + (goal - base) * (1 - kotlin.math.exp(-t / pace(phase)))
+            }
+            shown = maxOf(shown, value)
+            return shown
+        }
     }
 
     /** The audio that a line of ours says (codec and kbit/s), in words: "Opus, 301 kbps". */

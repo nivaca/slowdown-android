@@ -15,6 +15,17 @@ All notable changes to Slowdown, the Android version of
   py-slowdown does with FFmpeg, the encoder's delay at the start and its
   padding at the end are left out. What the readers do not understand
   still goes to Android's codecs.
+- Open from YouTube is about five times faster: a song takes some 4 to 7
+  seconds where it took 20 to 30. yt-dlp asks first YouTube's visionos
+  client, which gives the same audio without the JavaScript challenge that
+  QuickJS took 10 to 15 seconds to solve (if that fails, it tries again
+  with its own clients, as before), and it runs from an unpacked copy, where
+  Python keeps its compiled modules instead of compiling them on every
+  download.
+- Its progress bar covers the whole download, not only its last second:
+  it names each phase (starting yt-dlp, reading the video's page, solving
+  the challenge when needed, downloading) and, while downloading, shows
+  the megabytes.
 
 ## 2.0 — 2026-12-07
 

@@ -6,7 +6,7 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 2.0. Here I explain how it was made, in thirteen stages.
+the current one is 2.0. Here I explain how it was made, in fourteen stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
@@ -519,10 +519,43 @@ whole in about a second. Android's codec, I saw then, gave 737 samples
 more of the Opus: it left out neither the pre-skip nor the padding.
 
 
+14. A faster download
+---------------------
+
+With the waveform at once, the slow part became the download itself: 20 to
+30 seconds for a song, while the bar stood still until the last second. I
+ran on the phone the same yt-dlp, with the same Python and QuickJS, and
+timed every line it printed. The file itself, 3.4 MB, came in one second.
+Before that, Python needed four to seven seconds to start, because yt-dlp
+runs from a zip and Python compiles every module of it again on each run;
+YouTube's page and its player took three; QuickJS needed 11 to 13 seconds
+to solve the JavaScript challenge, parsing a player script of 2.5 MB each
+time, even when the solution was in the cache; and a list of HLS formats,
+of no use for audio, took one and a half.
+
+Of YouTube's clients, only visionos, asked alone, gives the same audio
+(format 251, Opus, the same bytes) without a challenge; android_vr and ios
+now ask for a token that the app does not have. So the first try asks
+visionos alone and skips the HLS list, and if it fails for a reason other
+than the network or the video itself, yt-dlp tries again with its own
+clients, as before. yt-dlp now runs from an unpacked copy of its zip,
+made again whenever the zip changes, where Python keeps the 107 modules
+that it compiles on the first run; an update still goes through the zip,
+which is what yt-dlp knows how to replace. On the phone a song now takes
+about four seconds, and the film of ten minutes about ten.
+
+The bar shows the whole of it. yt-dlp's lines tell the phase (starting,
+reading the video's page, solving the challenge, downloading); the phases
+that print nothing while they last move the bar by time, ever more slowly
+toward their end, and the download moves it by bytes over what is left,
+with the megabytes written under the title. The bar never goes back, not
+even when the download is tried again.
+
+
 Testing
 -------
 
-There are 77 tests. Nine are programs in C++ that test the
+There are 81 tests. Nine are programs in C++ that test the
 engine compiled for the computer, run by CTest: the audio in memory (its
 chunks, reading across them, the peaks of the waveform), the renderer (the
 copy bit for bit at 1×; the length and the pitch of the stretched sound at
@@ -544,7 +577,7 @@ py-tuner's tests (open strings, a weak or missing fundamental, the
 inharmonicity, noise and silence without pitch, the notes of a melody
 tracked with one thread and with four, a note to a hundredth of a cent, a
 chord, the tone without clicks, and the tone sounding while the player is
-paused). Forty-eight tests in Kotlin, run on the JVM, check the
+paused). Fifty-two tests in Kotlin, run on the JVM, check the
 `.slx` (that one written by py-slowdown is read, that what is written is
 read back, the numbers written as Python writes them, the names of the
 files and how the right one is found, the whole file repeated), the
@@ -558,7 +591,9 @@ notes, the `<pitch>` of the `.slx`, compared with one written by
 py-slowdown 2.0, and Open from YouTube with the cases of py-slowdown's
 tests (the links of a video, of YouTube Music, of a list and with what
 YouTube adds, the arguments of yt-dlp, its lines of progress and of audio,
-the names of what it downloads, its versions, when updating it may help)
+the names of what it downloads, its versions, when updating it may help,
+the fast first try, the phases read from its lines and a bar that never
+goes back)
 and the symbolic links of a zip. Twenty tests in Python
 check the tools of the release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the three kinds at once, each
 test in a process of its own.
@@ -594,6 +629,6 @@ with a list, opened at once from `Music/Slowdown`.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
 documentation, Slowdown has 121 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 17,460 lines:
-5,220 of C++ in the engine, 5,740 of Kotlin in the window, 2,570 in the
+build files, the store texts, tests and tools) with about 17,690 lines:
+5,220 of C++ in the engine, 5,910 of Kotlin in the window, 2,620 in the
 tests and 1,630 in the tools.

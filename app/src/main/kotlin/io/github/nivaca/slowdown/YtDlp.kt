@@ -5,7 +5,10 @@
  * trae Python (libpython.so, el intérprete, y libpython.zip.so, su biblioteca
  * con OpenSSL y sus certificados), QuickJS (libqjs.so) y yt-dlp mismo, de una
  * versión fija (assets/yt-dlp). La primera vez, Python se desempaca en la
- * carpeta de la app y yt-dlp se copia junto a él, donde se puede poner al día.
+ * carpeta de la app y yt-dlp se copia junto a él, donde se puede poner al día;
+ * se corre desde una copia desempacada de su zip (yt-dlp.d), donde Python
+ * guarda sus módulos ya compilados: desde el zip los compilaba en cada
+ * descarga, unos tres segundos.
  * La descarga va a la caché, y de allí a Música/Slowdown (MediaStore), como
  * cualquier audio del teléfono.
  */
@@ -37,6 +40,8 @@ class YtDlp(context: Context) {
     private val home = File(app.noBackupFilesDir, "youtube")
     private val python = File(home, "python")
     private val program = File(home, "yt-dlp")
+    private val unpacked = File(home, "yt-dlp.d")
+    private val unpackedStamp = File(home, "yt-dlp.d.stamp")
     private val prefs = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     // El proceso que corre ahora, para poder detenerlo
@@ -52,7 +57,10 @@ class YtDlp(context: Context) {
 
     /** Whether Python is to be unpacked first (some seconds, the first time and after each update of the app). */
     fun needsPreparing(): Boolean = stamp() != File(home, "python.stamp").takeIf { it.isFile }?.readText() ||
-        !program.isFile
+        !program.isFile || !unpacked.isDirectory || unpackedStamp.takeIf { it.isFile }?.readText() != programStamp()
+
+    // Which yt-dlp the unpacked copy is of: it is made again when the zip changes (an update, a newer APK)
+    private fun programStamp() = "${program.length()} ${program.lastModified()}"
 
     // Lo que dice de qué APK vino el Python desempacado: si la app cambia, se desempaca otra vez
     private fun stamp(): String {
@@ -81,6 +89,23 @@ class YtDlp(context: Context) {
             part.renameTo(program)
             prefs.edit().putString("ytdlp_version", bundled).apply()
         }
+        if (!unpacked.isDirectory || unpackedStamp.takeIf { it.isFile }?.readText() != programStamp()) {
+            unpackedStamp.delete()
+            unpacked.deleteRecursively()
+            // Python's zipfile reads it (the zip has the line «#!…python3» in front); it keeps nothing outside
+            val part = File(home, "yt-dlp.d.part")
+            part.deleteRecursively()
+            val p = builder(listOf("-c", "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])",
+                program.path, part.path)).start()
+            p.outputStream.close()
+            val said = p.inputStream.bufferedReader().readText()
+            if (p.waitFor() != 0 || !File(part, "__main__.py").isFile) {
+                part.deleteRecursively()
+                throw Failure("yt-dlp could not be unpacked: " + said.trim().lines().lastOrNull().orEmpty())
+            }
+            part.renameTo(unpacked)
+            unpackedStamp.writeText(programStamp())
+        }
     }
 
     // El zip de Python, con sus enlaces simbólicos (las bibliotecas: libz.so → libz.so.1.3.1) hechos enlaces
@@ -108,9 +133,9 @@ class YtDlp(context: Context) {
         }
     }
 
-    // Cómo correr yt-dlp: el intérprete con sus bibliotecas, sus certificados y su carpeta
+    // How to run Python (with ARGUMENTS: a script and its own): its libraries, its certificates and its folder
     private fun builder(arguments: List<String>): ProcessBuilder {
-        val command = listOf(File(native, "libpython.so").path, program.path) + arguments
+        val command = listOf(File(native, "libpython.so").path) + arguments
         return ProcessBuilder(command).redirectErrorStream(true).also { b ->
             val env = b.environment()
             val usr = File(python, "usr")
@@ -126,17 +151,36 @@ class YtDlp(context: Context) {
         }
     }
 
-    /** Download the audio of video ID into the cache and return the file. PROGRESS gets the share done now and
-     * then, TITLED the video's title, HEARD its audio ("Opus, 301 kbps"). Failure if yt-dlp fails, Cancelled if
+    /** Download the audio of video ID into the cache and return the file. PROGRESS learns how far it has gone
+     * (from yt-dlp's lines and its bytes), TITLED the video's title, HEARD its audio ("Opus, 301 kbps"). First
+     * with YouTube's fast client alone; if that fails for a reason other than the network or the video itself,
+     * again with yt-dlp's own clients, which need the JavaScript challenge. Failure if yt-dlp fails, Cancelled if
      * stop() was called. */
-    fun download(id: String, progress: (Double) -> Unit, titled: (String) -> Unit, heard: (String) -> Unit): File {
+    fun download(id: String, progress: Youtube.Progress, titled: (String) -> Unit, heard: (String) -> Unit): File {
         prepare()
         if (stopped.get()) throw Cancelled()
+        progress.enter(Youtube.Phase.STARTING, now())
+        return try {
+            attempt(id, fast = true, progress, titled, heard)
+        } catch (e: Failure) {
+            if (stopped.get()) throw Cancelled()
+            if (!e.update) throw e
+            Log.i(TAG, "the fast client failed (${e.message}): trying yt-dlp's own clients")
+            progress.again(now())
+            attempt(id, fast = false, progress, titled, heard)
+        }
+    }
+
+    private fun now() = android.os.SystemClock.elapsedRealtime()
+
+    // Una vez yt-dlp, con el cliente rápido o con los suyos
+    private fun attempt(id: String, fast: Boolean, progress: Youtube.Progress, titled: (String) -> Unit,
+                        heard: (String) -> Unit): File {
         val folder = File(app.cacheDir, "youtube")
         folder.deleteRecursively()
         folder.mkdirs()
         val runtime = Youtube.runtime(File(native, "libqjs.so").path)
-        val p = builder(Youtube.arguments(id, folder.path, runtime)).start()
+        val p = builder(listOf(unpacked.path) + Youtube.arguments(id, folder.path, runtime, fast)).start()
         process = p
         if (stopped.get()) p.destroy()
         var path: File? = null
@@ -151,10 +195,12 @@ class YtDlp(context: Context) {
                 if (!line.startsWith("${Youtube.MARK}P ")) {
                     tail.addLast(line)
                     if (tail.size > 40) tail.removeFirst()
+                    progress.line(line, now())
                 }
                 val rest = line.drop(Youtube.MARK.length + 2)
                 when {
-                    line.startsWith("${Youtube.MARK}P ") -> Youtube.share(rest)?.let(progress)
+                    line.startsWith("${Youtube.MARK}P ") ->
+                        Youtube.bytes(rest)?.let { (done, total) -> progress.bytes(done, total, now()) }
                     line.startsWith("${Youtube.MARK}T ") -> titled(rest)
                     line.startsWith("${Youtube.MARK}A ") -> Youtube.audioOf(rest).takeIf { it.isNotEmpty() }?.let(heard)
                     line.startsWith("${Youtube.MARK}F ") -> path = File(rest)
@@ -176,7 +222,7 @@ class YtDlp(context: Context) {
         if (status != 0 || file == null || !file.isFile) {
             folder.deleteRecursively()
             // (adb logcat -s Slowdown: lo que yt-dlp dijo, para saber qué falló)
-            Log.w(TAG, "yt-dlp ended with status $status:\n" + tail.joinToString("\n"))
+            Log.w(TAG, "yt-dlp ${if (fast) "(fast client) " else ""}ended with status $status:\n" + tail.joinToString("\n"))
             val message = errors.lastOrNull() ?: last.ifEmpty { "yt-dlp ended with status $status" }
             val solver = Youtube.unsolved((errors + warnings).joinToString(" "))
             throw Failure(message, solver = solver, update = solver || Youtube.updateMayHelp(message))
@@ -198,7 +244,8 @@ class YtDlp(context: Context) {
     fun update(): String {
         prepare()
         if (stopped.get()) throw Cancelled()
-        val p = builder(listOf("--update-to", "stable", "--no-colors")).start()
+        // (desde el zip, que es lo que yt-dlp sabe poner al día; la copia desempacada se rehace después)
+        val p = builder(listOf(program.path, "--update-to", "stable", "--no-colors")).start()
         process = p
         val said = try {
             p.outputStream.close()
@@ -217,7 +264,7 @@ class YtDlp(context: Context) {
 
     // Lo que yt-dlp responde a una pregunta corta (--version), o "" si no responde
     private fun ask(vararg arguments: String): String = try {
-        val p = builder(arguments.toList()).start()
+        val p = builder(listOf(program.path) + arguments).start()
         p.outputStream.close()
         val out = p.inputStream.bufferedReader().readText().trim()
         if (p.waitFor() == 0) out.lines().last().trim() else ""
