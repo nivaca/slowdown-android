@@ -9,6 +9,17 @@ motor y los mismos archivos `.slx`.
 
 *Read in English: [README.md](README.md).*
 
+Capturas de pantalla
+--------------------
+
+<p>
+<a href="fastlane/metadata/android/es-ES/images/phoneScreenshots/1.png"><img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1.png" width="200" alt="Una canción al 75 % de velocidad, con marcadores"></a>
+<a href="fastlane/metadata/android/es-ES/images/phoneScreenshots/2.png"><img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2.png" width="200" alt="La altura subida, con bucles"></a>
+<a href="fastlane/metadata/android/es-ES/images/phoneScreenshots/3.png"><img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/3.png" width="200" alt="La elección de una velocidad"></a>
+<a href="fastlane/metadata/android/es-ES/images/phoneScreenshots/4.png"><img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/4.png" width="200" alt="Las licencias"></a>
+</p>
+
+
 Instalación
 -----------
 
