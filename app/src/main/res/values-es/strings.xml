@@ -152,6 +152,10 @@ El estiramiento lo hace la biblioteca Rubber Band, © Particular Programs Ltd. (
     <string name="eq_hiss">Sin el siseo</string>
     <string name="eq_save_preset">Guardar como ajuste…</string>
     <string name="eq_remove_preset">Quitar un ajuste</string>
+    <string name="eq_rename_preset">Cambiar el nombre de un ajuste</string>
+    <string name="eq_new_preset_name">Nombre nuevo del ajuste:</string>
+    <string name="eq_preset_exists">Ya hay un ajuste llamado “%1$s”. ¿Reemplazarlo?</string>
+    <string name="eq_replace">Reemplazar</string>
     <string name="eq_preset_name">Nombre del ajuste:</string>
     <string name="reset_sound">Deshacer los cambios del sonido</string>
     <string name="sound_reset">El sonido como está en la grabación</string>

@@ -37,6 +37,21 @@ class EqualizerTest {
     }
 
     @Test
+    fun renamingAPreset() {
+        val own = listOf("alfa" to listOf(1, 0, 0, 0, 0), "Zeta" to listOf(2, 0, 0, 0, 0))
+        // El nombre nuevo lleva los mismos valores, y la lista sigue en orden
+        assertEquals(listOf("beta" to listOf(1, 0, 0, 0, 0), "Zeta" to listOf(2, 0, 0, 0, 0)),
+            Equalizer.renamed(own, "alfa", "  beta "))
+        assertEquals(listOf("Zeta" to listOf(2, 0, 0, 0, 0), "zz" to listOf(1, 0, 0, 0, 0)),
+            Equalizer.renamed(own, "alfa", "zz"))
+        // (con el nombre de otro, lo reemplaza: quien llama pregunta antes)
+        assertEquals(listOf("Zeta" to listOf(1, 0, 0, 0, 0)), Equalizer.renamed(own, "alfa", "Zeta"))
+        // Sin el ajuste, o sin nombre, nada cambia
+        assertEquals(own, Equalizer.renamed(own, "omega", "beta"))
+        assertEquals(own, Equalizer.renamed(own, "alfa", "  "))
+    }
+
+    @Test
     fun keptInTheSlxAsTheDesktopKeepsIt() {
         val source = Source("content://x/canción.mp3", "canción.mp3", 10)
         val session = Session(eq = listOf(3, 0, -2, 0, 4), eqOn = false)

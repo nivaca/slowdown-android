@@ -153,7 +153,7 @@ Qué hace
   una de −12 a +12 dB, en perillas, con una curva de lo que hace, Encendido
   (para comparar), Plano y ajustes para la música (Más graves, Oír la línea
   del bajo, La voz y los solos adelante, Brillante, Cálido, Sin el siseo) o
-  propios, guardados con un nombre. Cada archivo lo guarda en su `.slx`.
+  propios, guardados con un nombre, renombrados y quitados. Cada archivo lo guarda en su `.slx`.
   Menú > Deshacer los cambios del sonido (Ctrl+Mayús+N) devuelve de una vez
   la velocidad, la altura, los canales, el filtro y el ecualizador de la
   grabación; el volumen se queda.

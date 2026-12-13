@@ -565,7 +565,8 @@ class MainActivity : Activity(), WaveformView.Listener {
         if (!showingSound) tabSound.setTextColor(if (active) palette.wave else palette.faint)
     }
 
-    // Los ajustes del ecualizador: los de py-slowdown y los propios; guardar el de ahora, quitar uno propio
+    // Los ajustes del ecualizador: los de py-slowdown y los propios; guardar el de ahora, cambiarle el nombre a uno
+    // propio o quitarlo
     private fun ownPresets() = Equalizer.readPresets(prefs.getString("eq_presets", null))
 
     private fun presetMenu(anchor: View) {
@@ -579,7 +580,10 @@ class MainActivity : Activity(), WaveformView.Listener {
             }
         }
         popup.menu.add(1, SAVE_PRESET, all.size, R.string.eq_save_preset)
-        if (own.isNotEmpty()) popup.menu.add(1, REMOVE_PRESET, all.size + 1, R.string.eq_remove_preset)
+        if (own.isNotEmpty()) {
+            popup.menu.add(1, RENAME_PRESET, all.size + 1, R.string.eq_rename_preset)
+            popup.menu.add(1, REMOVE_PRESET, all.size + 2, R.string.eq_remove_preset)
+        }
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 SAVE_PRESET -> ask(getString(R.string.eq_preset_name), "") { name ->
@@ -587,6 +591,10 @@ class MainActivity : Activity(), WaveformView.Listener {
                         prefs.edit().putString("eq_presets", Equalizer.writePresets(Equalizer.withPreset(own, name, session.eq))).apply()
                     }
                 }
+                RENAME_PRESET -> AlertDialog.Builder(this)
+                    .setTitle(R.string.eq_rename_preset)
+                    .setItems(own.map { it.first }.toTypedArray()) { _, which -> renamePreset(own, own[which].first) }
+                    .show()
                 REMOVE_PRESET -> AlertDialog.Builder(this)
                     .setTitle(R.string.eq_remove_preset)
                     .setItems(own.map { it.first }.toTypedArray()) { _, which ->
@@ -598,6 +606,25 @@ class MainActivity : Activity(), WaveformView.Listener {
             true
         }
         popup.show()
+    }
+
+    // El nombre nuevo de un ajuste propio, con el viejo propuesto; si ya hay otro con ese nombre, se pregunta antes
+    // de reemplazarlo
+    private fun renamePreset(own: List<Pair<String, List<Int>>>, old: String) {
+        ask(getString(R.string.eq_new_preset_name), old) { name ->
+            if (name.isEmpty() || name == old) return@ask
+            val save = { prefs.edit().putString("eq_presets", Equalizer.writePresets(Equalizer.renamed(own, old, name))).apply() }
+            if (own.none { it.first == name }) {
+                save()
+            } else {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.eq_rename_preset)
+                    .setMessage(getString(R.string.eq_preset_exists, name))
+                    .setPositiveButton(R.string.eq_replace) { _, _ -> save() }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
+            }
+        }
     }
 
     // El menú de una perilla (mantener el dedo en ella): sus valores de costumbre, el de ahora marcado, y volver al
@@ -2688,6 +2715,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         private const val PICK_FOR_SESSION = 8
         private const val SAVE_PRESET = 1000
         private const val REMOVE_PRESET = 1001
+        private const val RENAME_PRESET = 1002
         val CHANNELS = listOf("both", "left", "right", "mono", "no_centre")  // los nombres del .slx de py-slowdown
         val FILTERS = listOf("none", "bass", "no_bass")
         val SEMITONE_CHOICES = listOf(1, 2, 3, 5, 7, 12)  // los intervalos de costumbre, en el menú de la perilla

@@ -148,7 +148,8 @@ What it does
   Hear > Equalizer): 60 Hz, 250 Hz, 1 kHz, 4 kHz and 12 kHz, each from −12
   to +12 dB, on knobs, with a curve of what it does, On (to compare), Flat,
   and presets for music (Bass up, Hear the bass line, Voice and solos
-  forward, Bright, Warm, Cut the hiss) or one's own, saved by name. Each
+  forward, Bright, Warm, Cut the hiss) or one's own, saved by name, renamed
+  and removed. Each
   file keeps it in its `.slx`. Menu > Reset the sound (Ctrl+Shift+N) puts
   back the speed, the pitch, the channels, the filter and the equalizer of
   the recording at once; the volume stays.

@@ -6,7 +6,7 @@ Android phone. It is for practising music and learning it by ear. Nicolas
 Vaughan made it in November 2026, as the Android version of py-slowdown,
 his program for the desktop (Python and Qt): the engine of py-slowdown was
 translated into C++, and the window was written again for a phone;
-the current one is 2.2. Here I explain how it was made, in fifteen stages.
+the current one is 2.2. Here I explain how it was made, in sixteen stages.
 
 Slowdown is free software, under the GNU General Public License, version 3
 or later. It carries the Rubber Band Library 4.0.0, by Particular Programs
@@ -566,11 +566,25 @@ py-slowdown's ten by default; a smaller number forgets the oldest at once.
 The same dialog clears the list, and so does the last item of the
 submenu, both after asking; the files and their `.slx` are left alone.
 
+16. Renaming a preset
+---------------------
+
+py-slowdown got a way to rename the presets of the equalizer, and Slowdown
+got the same at once. The menu of presets has now *Rename a preset* beside
+*Remove a preset*, with only my own presets; those of py-slowdown are
+texts of the app, in two languages, and keep their names. The old name is
+proposed in the dialog, and the preset keeps its gains under the new one.
+If another of my presets has that name, the app asks before replacing it.
+The renaming itself is a function of `Equalizer.kt`, apart from the
+window, so a test on the JVM checks it: the gains go with the new name,
+the list stays in order, a name taken replaces the other preset, and an
+unknown preset or an empty name change nothing.
+
 
 Testing
 -------
 
-There are 82 tests. Nine are programs in C++ that test the
+There are 84 tests. Nine are programs in C++ that test the
 engine compiled for the computer, run by CTest: the audio in memory (its
 chunks, reading across them, the peaks of the waveform), the renderer (the
 copy bit for bit at 1×; the length and the pitch of the stretched sound at
@@ -592,7 +606,7 @@ py-tuner's tests (open strings, a weak or missing fundamental, the
 inharmonicity, noise and silence without pitch, the notes of a melody
 tracked with one thread and with four, a note to a hundredth of a cent, a
 chord, the tone without clicks, and the tone sounding while the player is
-paused). Fifty-three tests in Kotlin, run on the JVM, check the
+paused). Fifty-four tests in Kotlin, run on the JVM, check the
 `.slx` (that one written by py-slowdown is read, that what is written is
 read back, the numbers written as Python writes them, the names of the
 files and how the right one is found, the whole file repeated), the
@@ -600,7 +614,7 @@ bookmarks exported as text, the format of the times and of the boost
 factors, that the licences in the app, in `LICENSES/` and in the documents
 agree, how their texts are fitted to the screen, the `.slx` in any folder,
 the rules of the count-in and its bars and beats, the equalizer's curve,
-its presets and its place in the `.slx`, the
+its presets (renamed too) and its place in the `.slx`, the
 recent recordings (as many as chosen), where a pause goes back to, the names and cents of the
 notes, the `<pitch>` of the `.slx`, compared with one written by
 py-slowdown 2.0, and Open from YouTube with the cases of py-slowdown's
@@ -609,7 +623,7 @@ YouTube adds, the arguments of yt-dlp, its lines of progress and of audio,
 the names of what it downloads, its versions, when updating it may help,
 the fast first try, the phases read from its lines and a bar that never
 goes back)
-and the symbolic links of a zip. Twenty tests in Python
+and the symbolic links of a zip. Twenty-one tests in Python
 check the tools of the release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the three kinds at once, each
 test in a process of its own.
 

@@ -6,6 +6,14 @@ All notable changes to Slowdown, the Android version of
 
 ## Unreleased
 
+- Equalizer > Presets > Rename a preset, as in py-slowdown: one of your
+  own presets under a new name, with the old one proposed. If another of
+  your presets has that name already, it asks before replacing it. The
+  presets of py-slowdown keep their names.
+- The signing key has nivaca@fastmail.com as its primary identity, and
+  nicolasvaughan@proton.me as a second one; the tag is made with the
+  fastmail address as the tagger's.
+- `tools/zenodo.py` sends its token only to Zenodo's own host, over https.
 - The release script (`tools/release.py`) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep

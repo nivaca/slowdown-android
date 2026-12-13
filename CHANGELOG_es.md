@@ -6,6 +6,14 @@ Los cambios de Slowdown, la versión para Android de
 
 ## Sin publicar
 
+- Ecualizador > Ajustes > Cambiar el nombre de un ajuste, como en
+  py-slowdown: uno de los ajustes propios con un nombre nuevo, con el viejo
+  propuesto. Si ya hay otro ajuste propio con ese nombre, pregunta antes de
+  reemplazarlo. Los ajustes de py-slowdown conservan sus nombres.
+- La clave de firma tiene nivaca@fastmail.com como identidad principal, y
+  nicolasvaughan@proton.me como segunda; la etiqueta se hace con la
+  dirección de fastmail como la de quien la pone.
+- `tools/zenodo.py` solo manda su token al servidor de Zenodo, por https.
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits

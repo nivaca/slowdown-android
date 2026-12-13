@@ -153,6 +153,10 @@ The stretching is done by the Rubber Band Library, © Particular Programs Ltd. (
     <string name="eq_hiss">Cut the hiss</string>
     <string name="eq_save_preset">Save as preset…</string>
     <string name="eq_remove_preset">Remove a preset</string>
+    <string name="eq_rename_preset">Rename a preset</string>
+    <string name="eq_new_preset_name">New name of the preset:</string>
+    <string name="eq_preset_exists">A preset named “%1$s” exists already. Replace it?</string>
+    <string name="eq_replace">Replace</string>
     <string name="eq_preset_name">Name of the preset:</string>
     <string name="reset_sound">Reset the sound</string>
     <string name="sound_reset">The sound as it is in the recording</string>

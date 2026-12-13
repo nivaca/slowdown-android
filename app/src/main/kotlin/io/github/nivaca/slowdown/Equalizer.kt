@@ -63,4 +63,13 @@ object Equalizer {
     /** PRESETS with NAME set to GAINS (replacing one of that name), in the order of their names. */
     fun withPreset(presets: List<Pair<String, List<Int>>>, name: String, gains: List<Int>) =
         (presets.filter { it.first != name } + (name to clamp(gains))).sortedBy { it.first.lowercase() }
+
+    /** PRESETS with the one named OLD now named NAME (replacing another of that name), in the order of their names;
+     * as they were if there is no OLD, or NAME is empty. */
+    fun renamed(presets: List<Pair<String, List<Int>>>, old: String, name: String): List<Pair<String, List<Int>>> {
+        val gains = presets.firstOrNull { it.first == old }?.second
+        // (sin el ajuste, o sin nombre: nada cambia)
+        if (gains == null || name.isBlank()) return presets
+        return withPreset(presets.filter { it.first != old }, name.trim(), gains)
+    }
 }
