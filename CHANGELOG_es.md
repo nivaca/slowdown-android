@@ -4,7 +4,7 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Sin publicar
+## 2.3 — 2026-12-13
 
 - Ecualizador > Ajustes > Cambiar el nombre de un ajuste, como en
   py-slowdown: uno de los ajustes propios con un nombre nuevo, con el viejo

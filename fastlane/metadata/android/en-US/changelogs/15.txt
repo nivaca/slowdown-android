@@ -1,0 +1,1 @@
+• Equalizer > Presets > Rename a preset, as in py-slowdown: one of your own presets under a new name, with the old one proposed. If another of your presets has that name already, it asks before replacing it. The presets of py-slowdown keep their names.

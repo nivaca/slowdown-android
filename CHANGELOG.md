@@ -4,7 +4,7 @@ All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
 [GitHub](https://github.com/nivaca/slowdown-android).
 
-## Unreleased
+## 2.3 — 2026-12-13
 
 - Equalizer > Presets > Rename a preset, as in py-slowdown: one of your
   own presets under a new name, with the old one proposed. If another of
