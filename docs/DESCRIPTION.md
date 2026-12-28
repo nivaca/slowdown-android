@@ -584,7 +584,7 @@ unknown preset or an empty name change nothing.
 Testing
 -------
 
-There are 84 tests. Nine are programs in C++ that test the
+There are 91 tests. Nine are programs in C++ that test the
 engine compiled for the computer, run by CTest: the audio in memory (its
 chunks, reading across them, the peaks of the waveform), the renderer (the
 copy bit for bit at 1×; the length and the pitch of the stretched sound at
@@ -623,7 +623,7 @@ YouTube adds, the arguments of yt-dlp, its lines of progress and of audio,
 the names of what it downloads, its versions, when updating it may help,
 the fast first try, the phases read from its lines and a bar that never
 goes back)
-and the symbolic links of a zip. Twenty-one tests in Python
+and the symbolic links of a zip. Twenty-eight tests in Python
 check the tools of the release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the three kinds at once, each
 test in a process of its own.
 
@@ -658,6 +658,6 @@ with a list, opened at once from `Music/Slowdown`.
 
 Without the libraries in `third_party/`, the texts of `LICENSES/` and the
 documentation, Slowdown has 121 files of its own (code, layouts, texts,
-build files, the store texts, tests and tools) with about 17,750 lines:
-5,220 of C++ in the engine, 5,960 of Kotlin in the window, 2,630 in the
-tests and 1,630 in the tools.
+build files, the store texts, tests and tools) with about 17,900 lines:
+5,220 of C++ in the engine, 5,960 of Kotlin in the window, 2,720 in the
+tests and 1,690 in the tools.

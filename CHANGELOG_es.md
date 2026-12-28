@@ -4,6 +4,12 @@ Los cambios de Slowdown, la versión para Android de
 [py-slowdown](https://github.com/nivaca/py-slowdown). El código está en
 [GitHub](https://github.com/nivaca/slowdown-android).
 
+## Sin publicar
+
+- `tools/zenodo.py` reúne el depósito en `build/zenodo/` y ya no en
+  `dist/`, donde queda solo la versión; `upload --resume` termina un
+  borrador cuya subida se cortó y sube solo los archivos que faltan.
+
 ## 2.3 — 2026-12-13
 
 - Ecualizador > Ajustes > Cambiar el nombre de un ajuste, como en

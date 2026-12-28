@@ -4,6 +4,12 @@ All notable changes to Slowdown, the Android version of
 [py-slowdown](https://github.com/nivaca/py-slowdown). The source is on
 [GitHub](https://github.com/nivaca/slowdown-android).
 
+## Unreleased
+
+- `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
+  `dist/`, which keeps only the release; `upload --resume` finishes a
+  draft whose upload was cut, and sends only the files that are missing.
+
 ## 2.3 — 2026-12-13
 
 - Equalizer > Presets > Rename a preset, as in py-slowdown: one of your
