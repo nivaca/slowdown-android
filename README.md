@@ -38,8 +38,8 @@ in Obtainium by hand, with the address
 
 It is also in my own F-Droid repository, with the same signed APKs, so each
 one updates the other: in F-Droid (or Droid-ify, Neo Store), add the
-repository `https://nivaca.codeberg.page/fdroid/repo`, whose key has the
-fingerprint `E930B855E234BD2DE4F083D454DA0195549005D91A89309F9A3E5510D71E2E46`; the page <https://nivaca.codeberg.page/fdroid/> adds it in
+repository `https://nicolasvaughan.org/fdroid/repo`, whose key has the
+fingerprint `E930B855E234BD2DE4F083D454DA0195549005D91A89309F9A3E5510D71E2E46`; the page <https://nicolasvaughan.org/fdroid/> adds it in
 one touch.
 
 What it does
