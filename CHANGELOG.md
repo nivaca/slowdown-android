@@ -6,6 +6,9 @@ All notable changes to Slowdown, the Android version of
 
 ## Unreleased
 
+- The public key, `GPG-KEY-slowdown.asc`, and the
+  tags of the releases carry only nicolasvaughan@proton.me. The key is the
+  same one, and the earlier signatures are still valid.
 - `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
   `dist/`, which keeps only the release; `upload --resume` finishes a
   draft whose upload was cut, and sends only the files that are missing.
@@ -16,11 +19,9 @@ All notable changes to Slowdown, the Android version of
   own presets under a new name, with the old one proposed. If another of
   your presets has that name already, it asks before replacing it. The
   presets of py-slowdown keep their names.
-- The signing key has nivaca@fastmail.com as its primary identity, and
-  nicolasvaughan@proton.me as a second one; the release script
-  (`tools/release.py`) makes the tag with the fastmail address as the
-  tagger's, so that GitHub shows the tag as verified; the commits keep
-  their own address.
+- The release script (`tools/release.py`) makes the tag with the address of
+  the signing key as the tagger's, so that GitHub shows the tag as
+  verified.
 - `tools/zenodo.py` sends its token only to Zenodo's own host, over https.
 
 ## 2.2 — 2026-12-08

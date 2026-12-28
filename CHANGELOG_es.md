@@ -6,6 +6,9 @@ Los cambios de Slowdown, la versión para Android de
 
 ## Sin publicar
 
+- La clave pública, `GPG-KEY-slowdown.asc`, y las
+  etiquetas de las versiones llevan solo nicolasvaughan@proton.me. La clave
+  es la misma, y las firmas anteriores siguen siendo válidas.
 - `tools/zenodo.py` reúne el depósito en `build/zenodo/` y ya no en
   `dist/`, donde queda solo la versión; `upload --resume` termina un
   borrador cuya subida se cortó y sube solo los archivos que faltan.
@@ -16,11 +19,9 @@ Los cambios de Slowdown, la versión para Android de
   py-slowdown: uno de los ajustes propios con un nombre nuevo, con el viejo
   propuesto. Si ya hay otro ajuste propio con ese nombre, pregunta antes de
   reemplazarlo. Los ajustes de py-slowdown conservan sus nombres.
-- La clave de firma tiene nivaca@fastmail.com como identidad principal, y
-  nicolasvaughan@proton.me como segunda; el guion de publicación
-  (`tools/release.py`) pone la etiqueta con la dirección de fastmail como
-  la de quien etiqueta, para que GitHub la muestre como verificada; los
-  commits conservan la suya.
+- El guion de publicación (`tools/release.py`) pone la etiqueta con la
+  dirección de la clave de firma como la de quien etiqueta, para que GitHub
+  la muestre como verificada.
 - `tools/zenodo.py` solo manda su token al servidor de Zenodo, por https.
 
 ## 2.2 — 2026-12-08
