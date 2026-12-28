@@ -6,9 +6,6 @@ All notable changes to Slowdown, the Android version of
 
 ## Unreleased
 
-- The public key, `GPG-KEY-slowdown.asc`, and the
-  tags of the releases carry only nicolasvaughan@proton.me. The key is the
-  same one, and the earlier signatures are still valid.
 - `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
   `dist/`, which keeps only the release; `upload --resume` finishes a
   draft whose upload was cut, and sends only the files that are missing.
