@@ -344,7 +344,7 @@ class MainActivity : Activity(), WaveformView.Listener {
         boost = findViewById(R.id.boost)
         originalPitch = findViewById(R.id.original_pitch)
         selectionLabel = findViewById(R.id.selection)
-        time.typeface = android.graphics.Typeface.MONOSPACE  // (el tipo del teléfono puede cambiar «monospace»)
+        time.typeface = android.graphics.Typeface.MONOSPACE  // (el tipo del teléfono puede cambiar “monospace”)
         tabBookmarks = findViewById(R.id.tab_bookmarks)
         tabLoops = findViewById(R.id.tab_loops)
         tabSound = findViewById(R.id.tab_sound)
@@ -1681,7 +1681,7 @@ class MainActivity : Activity(), WaveformView.Listener {
             value = count.bpm.coerceIn(CountInRules.MIN_BPM, CountInRules.MAX_BPM)
             wrapSelectorWheel = false
         }
-        // Marcar: muestra el tempo oído mientras se marca («…» tras el primer golpe), y lo guarda hasta otro archivo
+        // Marcar: muestra el tempo oído mientras se marca (“…” tras el primer golpe), y lo guarda hasta otro archivo
         val tapButton = Button(this).apply {
             text = tapped?.let { getString(R.string.tap_bpm, it) } ?: getString(R.string.tap)
             minEms = 5

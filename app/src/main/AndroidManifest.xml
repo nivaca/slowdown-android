@@ -26,7 +26,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- «Abrir con»: archivos de audio y de video -->
+            <!-- “Abrir con”: archivos de audio y de video -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -35,7 +35,7 @@
                 <data android:mimeType="video/*" />
                 <data android:mimeType="application/ogg" />
             </intent-filter>
-            <!-- «Compartir» un enlace de YouTube (desde su app o el navegador): se descarga y se abre -->
+            <!-- “Compartir” un enlace de YouTube (desde su app o el navegador): se descarga y se abre -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

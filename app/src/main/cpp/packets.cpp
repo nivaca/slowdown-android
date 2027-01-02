@@ -8,7 +8,7 @@
 // una canción tardaba medio minuto en llenarse.
 //
 // Como FFmpeg en py-slowdown, se quita lo que el codificador pone delante (el
-// pre-skip del Opus; en el AAC, la lista de edición «elst» o la etiqueta iTunSMPB)
+// pre-skip del Opus; en el AAC, la lista de edición “elst” o la etiqueta iTunSMPB)
 // y, si el archivo dice su largo, el relleno del final.
 #include <neaacdec.h>
 #include <unistd.h>
@@ -88,7 +88,7 @@ public:
         if (!element(id, size, unknown) || id != EBML_HEADER || unknown) return fail(error, "webm header");
         pos += int64_t(size);
         if (!element(id, size, unknown) || id != SEGMENT) return fail(error, "webm segment");
-        // Hasta el primer «cluster»: la información y las pistas
+        // Hasta el primer “cluster”: la información y las pistas
         uint64_t scale = 1000000;
         double duration = 0;
         bool chosen = false;
@@ -327,7 +327,7 @@ private:
         return found;
     }
 
-    // Un bloque: los paquetes que trae (con o sin «lacing»), si es de la pista elegida
+    // Un bloque: los paquetes que trae (con o sin “lacing”), si es de la pista elegida
     void block(const uint8_t* d, size_t n, int64_t discard_ns) {
         size_t p = 0;
         uint64_t num;
@@ -422,7 +422,7 @@ public:
         track.codec = Codec::OPUS;
         track.config = std::move(first);
         track.timescale = 48000;
-        // El total, de la posición («granule») de la última página del flujo, menos el pre-skip
+        // El total, de la posición (“granule”) de la última página del flujo, menos el pre-skip
         int64_t last = last_granule();
         int64_t pre = le16(track.config.data() + 10);
         if (last > pre) {
@@ -642,7 +642,7 @@ private:
     };
     std::vector<Trex> trex;
 
-    // La etiqueta iTunSMPB (moov/udta/meta/ilst/----): « 00000000 00000840 000001CA 00000000000F9E76 …»
+    // La etiqueta iTunSMPB (moov/udta/meta/ilst/----): “ 00000000 00000840 000001CA 00000000000F9E76 …”
     void itunes(const uint8_t* d, size_t n) {
         boxes(d, n, [&](const std::string& type, const uint8_t* m, size_t mn) {
             if (type != "meta" || mn < 4) return;
@@ -728,7 +728,7 @@ private:
         duration_ticks = length;
         edit_media_time = media_time;
         edit_duration = segment;
-        // La tabla de muestras (en un MP4 fragmentado está vacía: las trae cada «moof»)
+        // La tabla de muestras (en un MP4 fragmentado está vacía: las trae cada “moof”)
         if (stsz && stsc && stco && stsz_n >= 12 && stsc_n >= 8 && stco_n >= 8) table(stsz, stsz_n, stsc, stsc_n, stco, stco_n, co64);
         if (stts && stts_n >= 8 && duration_ticks <= 0) {
             uint32_t count = be32(stts + 4);
@@ -738,7 +738,7 @@ private:
         return true;
     }
 
-    // De stsd: el AudioSpecificConfig de la entrada «mp4a», si es AAC (MP3 en MP4 y lo demás, no)
+    // De stsd: el AudioSpecificConfig de la entrada “mp4a”, si es AAC (MP3 en MP4 y lo demás, no)
     static std::vector<uint8_t> sample_entry(const uint8_t* d, size_t n) {
         std::vector<uint8_t> asc;
         if (n < 8) return asc;
@@ -754,7 +754,7 @@ private:
     }
     static void find_esds(const uint8_t* d, size_t n, std::vector<uint8_t>& asc) {
         boxes(d, n, [&](const std::string& type, const uint8_t* e, size_t en) {
-            if (type == "wave") find_esds(e, en, asc);  // (QuickTime puts it inside a «wave» box)
+            if (type == "wave") find_esds(e, en, asc);  // (QuickTime puts it inside a “wave” box)
             else if (type == "esds" && en > 4) esds(e + 4, en - 4, asc);
         });
     }
@@ -816,7 +816,7 @@ private:
         }
     }
 
-    // A fragment: the samples of the chosen track that its «trun» boxes bring
+    // A fragment: the samples of the chosen track that its “trun” boxes bring
     void moof(const std::vector<uint8_t>& body, int64_t moof_at) {
         boxes(body.data(), body.size(), [&](const std::string& type, const uint8_t* d, size_t n) {
             if (type != "traf") return;

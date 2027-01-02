@@ -60,7 +60,7 @@ class EqualizerTest {
         val back = Sidecar.read(text)!!
         assertEquals(listOf(3, 0, -2, 0, 4), back.eq)
         assertFalse(back.eqOn)
-        // Plano, no se escribe; uno de py-slowdown (sin «on») está encendido
+        // Plano, no se escribe; uno de py-slowdown (sin “on”) está encendido
         assertFalse(Sidecar.format(Session(), source, "1.3").contains("equalizer"))
         val desktop = text.replace(" on=\"false\"", "")
         assertTrue(Sidecar.read(desktop)!!.eqOn)

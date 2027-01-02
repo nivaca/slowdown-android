@@ -13,6 +13,8 @@ Los cambios de Slowdown, la versión para Android de
 - `tools/zenodo.py` reúne el depósito en `build/zenodo/` y ya no en
   `dist/`, donde queda solo la versión; `upload --resume` termina un
   borrador cuya subida se cortó y sube solo los archivos que faltan.
+- La documentación, revisada en español y en inglés, con comillas “ ” en
+  español.
 
 ## 2.3 — 2026-12-13
 
@@ -198,7 +200,7 @@ Lo que py-slowdown ganó en sus versiones 1.4 a 1.6, donde cabe en un teléfono.
   un fundido cuando cambia. Cada archivo lo guarda en su `.slx`, en el mismo
   `<equalizer>` de py-slowdown; una exportación como se oye lo aplica, sin
   sus 40 ms de retraso. La pestaña Sonido tiene también los canales y el
-  filtro del menú Oír, y los dos dicen siempre lo mismo; dice «· EQ»
+  filtro del menú Oír, y los dos dicen siempre lo mismo; dice “· EQ”
   mientras el ecualizador cambia el sonido.
 - **Deshacer los cambios del sonido** (menú, o Ctrl+Mayús+N): velocidad
   100 %, la altura de la grabación, sin formantes, los dos canales sin
@@ -237,7 +239,7 @@ Lo que py-slowdown ganó en sus versiones 1.4 a 1.6, donde cabe en un teléfono.
   grabación con una ruta del ordenador, así que la aplicación toma la
   grabación abierta, si tiene ese nombre, o la pide.
 - **Marcar** (en los ajustes de la cuenta previa) muestra el tempo marcado
-  («120 BPM»), hasta que se abre otro archivo.
+  (“120 BPM”), hasta que se abre otro archivo.
 
 - `tools/zenodo.py`: la descripción del depósito es ahora el README entero
   de la etiqueta, en HTML. El borrador recibe además el colaborador (el
@@ -291,7 +293,7 @@ Lo que py-slowdown ganó en sus versiones 1.4 a 1.6, donde cabe en un teléfono.
 ## 1.1 — 2026-11-25
 
 - En español, la fila de la velocidad y el volumen ya no se sale de la
-  pantalla («Velocidad» quedaba cortada y «Refuerzo» partido en dos): las
+  pantalla (“Velocidad” quedaba cortada y “Refuerzo” partido en dos): las
   perillas y los botones de al lado son un poco más pequeños.
 - El idioma de la aplicación se puede elegir aparte del del teléfono, en
   los ajustes de Android de la aplicación (inglés o español).

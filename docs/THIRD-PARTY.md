@@ -17,12 +17,13 @@ under the GPL 2 only). minimp3 is dedicated to the public domain (CC0), and
 dr_flac and dr_wav may be taken under either of their two licences
 (Unlicense or MIT No Attribution). libopus is under the three-clause BSD
 licence. FAAD2, like Rubber Band, is under the GPL 2 or any later version,
-and is used under the GPL 3; the copyright message that its licence asks
-for reads: "Code from FAAD2 is copyright (c) Nero AG, www.nero.com". What Open from YouTube carries (below)
-adds the Python Software Foundation License, the Mozilla Public Licence 2.0
-(of the certificates), and two builds taken from youtubedl-android, which
-is under the GPL 3 only: the APK as a whole is therefore under the GPL 3,
-while Slowdown's own code stays under the GPL 3 or later.
+and is used under the GPL 3; the copyright message that its licence asks for
+reads: "Code from FAAD2 is copyright (c) Nero AG, www.nero.com". What Open
+from YouTube carries (below) adds the Python Software Foundation License,
+the Mozilla Public Licence 2.0 (of the certificates), and two builds taken
+from youtubedl-android, which is under the GPL 3 only: the APK as a whole is
+therefore under the GPL 3, while Slowdown's own code stays under the GPL 3
+or later.
 
 
 What the APK carries
@@ -143,7 +144,7 @@ py-slowdown or Slowdown):
 | Software | Licence | The ideas that reached Slowdown through py-tuner |
 |---|---|---|
 | [Strobie](https://github.com/dsego/strobe-tuner) (strobe-tuner), by Davorin Šego | GPL-3.0 | The prominence of a partial over its local background (its harmonic stack), used to choose the octave and to name the peaks of the spectrum; the high-pass under the range; the spectrum with its loudest peaks named |
-| [Entropy Piano Tuner](https://gitlab.com/tp3/Entropy-Piano-Tuner), by Haye Hinrichsen and Christoph Wick | GPL-3.0 | The negative weights of its key recognizer's kernel, where the partials of a wrong octave would fall |
+| [Entropy Piano Tuner](https://gitlab.com/tp3/Entropy-Piano-Tuner), by Haye Hinrichsen and Christoph Wick | GPL-3.0 | The negative weights of its key recogniser's kernel, where the partials of a wrong octave would fall |
 | [Tuneo](https://github.com/DonBraulio/tuneo), by Braulio Ríos | "MIT No-Competition" (MIT with a restriction on commercial app stores) | Following the note that is sounding (its octave) from one moment to the next |
 
 The FFTs of this analysis are those of Rubber Band (its own FFT, in the

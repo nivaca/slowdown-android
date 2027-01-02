@@ -5,7 +5,7 @@
  * music.youtube.com…) y se queda solo con el video, aunque el enlace sea de
  * una lista; arguments da lo que yt-dlp recibe para guardar el audio tal como
  * YouTube lo manda (Opus o AAC, sin convertirlo), con el título y la identidad
- * del video en el nombre («Título [ID].webm»); share y audioOf leen las líneas
+ * del video en el nombre (“Título [ID].webm”); share y audioOf leen las líneas
  * que yt-dlp escribe para nosotros. Aquí no hay nada de Android: YtDlp.kt corre
  * el programa, y MainActivity guarda el audio en Música/Slowdown.
  */
@@ -19,7 +19,7 @@ import java.net.URLDecoder
 object Youtube {
     // Los sitios de YouTube cuyos enlaces se reconocen
     private val HOSTS = listOf("youtube.com", "youtu.be", "youtube-nocookie.com")
-    // Una identidad de video: once letras, cifras, «-» o «_»
+    // Una identidad de video: once letras, cifras, “-” o “_”
     private val ID = Regex("[A-Za-z0-9_-]{11}")
     // What yt-dlp leaves half downloaded, or on the way; never opened
     val PARTIAL = listOf(".part", ".ytdl", ".temp", ".slx")
@@ -65,7 +65,7 @@ object Youtube {
     /** The plain address of the video ID (no list, no time). */
     fun watchUrl(id: String) = "https://www.youtube.com/watch?v=$id"
 
-    /** Whether the file NAME is the audio of video ID, as yt-dlp names it: «Title [ID].ext» (not a part). */
+    /** Whether the file NAME is the audio of video ID, as yt-dlp names it: “Title [ID].ext” (not a part). */
     fun isDownloadOf(name: String, id: String): Boolean {
         val dot = name.lastIndexOf('.')
         if (dot < 0) return false

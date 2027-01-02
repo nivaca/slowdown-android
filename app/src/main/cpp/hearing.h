@@ -23,7 +23,7 @@ namespace slowdown {
 enum Channels { BOTH = 0, LEFT, RIGHT, MONO, NO_CENTRE };
 enum Filter { NONE = 0, BASS, NO_BASS };
 
-constexpr double CROSSOVER = 250.0;      // Hz: debajo, «los graves»
+constexpr double CROSSOVER = 250.0;      // Hz: debajo, “los graves”
 constexpr double KERNEL_SECONDS = 0.04;  // el largo del núcleo: más largo, un corte más neto y más retraso
 
 // The taps of a linear-phase FIR filter: BASS lets through what is below CROSSOVER, NO_BASS what is above.

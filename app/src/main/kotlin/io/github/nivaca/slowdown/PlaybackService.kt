@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * El servicio de reproducción: deja sonar con la pantalla apagada o con otra
- * aplicación delante. Es un servicio en primer plano («mediaPlayback») con una
+ * aplicación delante. Es un servicio en primer plano (“mediaPlayback”) con una
  * sesión de medios y su notificación: atrás, tocar/pausa y adelante en la
  * pantalla de bloqueo y en la notificación, y los botones de los auriculares.
  * Mientras suena, Android no congela la aplicación; en pausa, la notificación

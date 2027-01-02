@@ -12,6 +12,8 @@ All notable changes to Slowdown, the Android version of
 - `tools/zenodo.py` collects the deposit in `build/zenodo/`, no longer in
   `dist/`, which keeps only the release; `upload --resume` finishes a
   draft whose upload was cut, and sends only the files that are missing.
+- The documentation was revised, in English and in Spanish: plainer wording,
+  no contractions, and curly quotes in the Spanish.
 
 ## 2.3 — 2026-12-13
 
@@ -29,8 +31,8 @@ All notable changes to Slowdown, the Android version of
 - Menu > Open a recent recording, as in py-slowdown: the recordings of the
   start screen, the newest first, greyed if no longer there. Menu > Recent
   recordings list… chooses how many are kept, from 5 to 30, 10 by default
-  (it was 8, fixed), and clears the list, after asking; so does Clear the list, the last item
-  of Open a recent recording.
+  (it was 8, fixed), and clears the list, after asking; so does Clear the
+  list, the last item of Open a recent recording.
 - Menu > Close the file moved up, under Open from YouTube.
 
 ## 2.1 — 2026-12-07
@@ -230,14 +232,14 @@ What py-slowdown gained in its versions 1.4 to 1.6, where a phone can have it.
 - **Tap** (in the count-in's settings) shows the tempo tapped ("120 BPM"),
   until another file is opened.
 
-- `tools/zenodo.py`: the description of the deposit is now the whole
-  README of the tag, in HTML. The draft also gets the contributor (the
-  project leader), the languages, the copyright, the repository on GitHub,
-  the programming language and the development status, these last through
-  Zenodo's records API (its deposit API doesn't take them). The token can
-  be kept in the desktop keyring (`secret-tool store --label="Zenodo
-  token" service zenodo`) instead of `$ZENODO_TOKEN`; `tools/zenodo.py
-  check-token` says whether there is one.
+- `tools/zenodo.py`: the description of the deposit is now the whole README
+  of the tag, in HTML. The draft also gets the contributor (the project
+  leader), the languages, the copyright, the repository on GitHub, the
+  programming language and the development status, these last through
+  Zenodo's records API (its deposit API does not take them). The token can
+  be kept in the desktop keyring
+  (`secret-tool store --label="Zenodo token" service zenodo`) instead of
+  `$ZENODO_TOKEN`; `tools/zenodo.py check-token` says whether there is one.
 - `tools/zenodo.py`: the description of the deposit leaves out the line
   that points to the README in other languages and the Screenshots section,
   whose images Zenodo does not show.

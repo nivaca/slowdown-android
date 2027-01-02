@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Compilación reproducible (F-Droid compila en otra carpeta y compara su APK con el publicado): sin las rutas de
-# esta máquina en el código ni en la depuración, y sin el «build id», que se calcula sobre ellas.
+# esta máquina en el código ni en la depuración, y sin el “build id”, que se calcula sobre ellas.
 get_filename_component(TOP ${CMAKE_CURRENT_SOURCE_DIR}/../../../.. ABSOLUTE)
 add_compile_options(-ffile-prefix-map=${TOP}=. -ffile-prefix-map=${CMAKE_BINARY_DIR}=build)
 add_link_options(-Wl,--build-id=none)

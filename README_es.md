@@ -24,10 +24,11 @@ Instalación
 -----------
 
 Necesita Android 12 o posterior, en un teléfono ARM de 64 bits. El APK
-firmado de cada versión está en las
-[versiones publicadas en GitHub](https://github.com/nivaca/slowdown-android/releases).
+firmado de cada versión está en las [versiones publicadas en
+GitHub](https://github.com/nivaca/slowdown-android/releases).
 
-[![Obtenerla en Obtainium](docs/img/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nivaca.slowdown%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnivaca%2Fslowdown-android%22%2C%22author%22%3A%22nivaca%22%2C%22name%22%3A%22Slowdown%22%7D)
+[![Obtenerla en
+Obtainium](docs/img/badge_obtainium.png)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nivaca.slowdown%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnivaca%2Fslowdown-android%22%2C%22author%22%3A%22nivaca%22%2C%22name%22%3A%22Slowdown%22%7D)
 
 Con [Obtainium](https://github.com/ImranR98/Obtainium) el teléfono instala la
 versión más nueva y luego cada nueva sobre la anterior. La insignia añade la
@@ -39,8 +40,9 @@ ella, añada la aplicación en Obtainium a mano, con la dirección
 También está en mi propio repositorio de F-Droid, con los mismos APK
 firmados, así que cada uno actualiza al otro: en F-Droid (o Droid-ify, Neo
 Store), añada el repositorio `https://nicolasvaughan.org/fdroid/repo`, cuya
-clave tiene la huella `E930B855E234BD2DE4F083D454DA0195549005D91A89309F9A3E5510D71E2E46`; la página <https://nicolasvaughan.org/fdroid/>
-lo añade con un toque.
+clave tiene la huella
+`E930B855E234BD2DE4F083D454DA0195549005D91A89309F9A3E5510D71E2E46`; la
+página <https://nicolasvaughan.org/fdroid/> lo añade con un toque.
 
 Qué hace
 --------
@@ -49,10 +51,10 @@ Qué hace
   FLAC, WAV, AIFF, Ogg, Opus, WebM y lo demás que Android decodifique. MP3,
   FLAC, WAV, AIFF, y AAC y Opus (en archivos M4A/MP4, WebM y Ogg, como los
   manda YouTube) los decodifica la aplicación misma, una canción de cinco
-  minutos en un segundo, más o menos; lo demás (Vorbis, ALAC…), los códecs de Android, más
-  lentos (unas diez veces el tiempo real), de modo que su onda se completa
-  en unos segundos mientras ya suena. Los archivos de más de dos canales se mezclan en
-  estéreo.
+  minutos en un segundo, más o menos; lo demás (Vorbis, ALAC…), los códecs
+  de Android, más lentos (unas diez veces el tiempo real), de modo que su
+  onda se completa en unos segundos mientras ya suena. Los archivos de más
+  de dos canales se mezclan en estéreo.
 - Abre el audio de un video de YouTube o de YouTube Music desde su enlace,
   como Abrir de YouTube de py-slowdown: Compartir en la app de YouTube (o en
   el navegador) y elegir Slowdown, o menú > Abrir de YouTube, que toma el
@@ -87,30 +89,31 @@ Qué hace
   una con una figura pequeña de su onda; un toque abre una. La misma lista
   está en menú > Abrir una grabación reciente; menú > Lista de grabaciones
   recientes… fija cuántas se recuerdan (de 5 a 30; diez si no) y puede
-  vaciarla, como la última opción de Abrir una grabación reciente. Menú > Cerrar
-  el archivo vuelve a esa lista.
+  vaciarla, como la última opción de Abrir una grabación reciente. Menú >
+  Cerrar el archivo vuelve a esa lista.
 - El reloj cambia con un toque: el tiempo tocado, el que falta y, con un
   primer pulso, el compás y el pulso.
 - Las perillas y los botones tienen tres tamaños (menú > Tamaño de los
   mandos): Normal, Grande (el de omisión) y Más grande.
-- Tocar, pausar, detener, ir al principio o al final, atrás y adelante según una
-  longitud del salto que se elige en el menú (de 1 a 60 segundos; mantenga
-  apretado el botón para seguir).
+- Tocar, pausar, detener, ir al principio o al final, atrás y adelante según
+  una longitud del salto que se elige en el menú (de 1 a 60 segundos;
+  mantenga apretado el botón para seguir).
 - Una pausa lleva la posición adonde empezó a tocar, como en py-slowdown,
   para oír otra vez el pasaje; una línea de puntos roja marca dónde fue, y
   mantener apretado Tocar (o menú > Seguir desde la pausa, o Mayús+Espacio)
   sigue desde allí. Con menú > Tocar desde la última pausa, Tocar mismo sigue
   desde la línea de puntos.
 - Velocidad de 0,25× a 3×, que se cambia mientras suena, sin cambiar la
-  altura. El estiramiento lo hace la [biblioteca Rubber Band](https://breakfastquay.com/rubberband/),
-  con su motor R3 («finer»). A 1× el archivo suena tal cual, muestra por
-  muestra. El botón del velocímetro tiene las de py-slowdown (50 %, 75 %,
-  100 %…). En el menú se puede elegir una calidad ligera (la mitad del
-  procesador) o el motor anterior, R2 (ataques nítidos). Una velocidad
-  cambiada con el teclado o con un menú, o una altura cambiada con el
-  teclado, se muestra en grande sobre la onda por un momento.
+  altura. El estiramiento lo hace la [biblioteca Rubber
+  Band](https://breakfastquay.com/rubberband/), con su motor R3 (“finer”). A
+  1× el archivo suena tal cual, muestra por muestra. El botón del
+  velocímetro tiene las de py-slowdown (50 %, 75 %, 100 %…). En el menú se
+  puede elegir una calidad ligera (la mitad del procesador) o el motor
+  anterior, R2 (ataques nítidos). Una velocidad cambiada con el teclado o
+  con un menú, o una altura cambiada con el teclado, se muestra en grande
+  sobre la onda por un momento.
 - Sube o baja la altura en semitonos (de −12 a +12) y cents (de −50 a +50),
-  también mientras suena; con «Conservar los formantes», una voz o un
+  también mientras suena; con “Conservar los formantes”, una voz o un
   instrumento conserva su timbre.
 - Repite una selección sin fin y sin hueco, o el archivo entero si no hay:
   mantenga un dedo sobre la onda y arrástrelo, o ponga su principio y su
@@ -132,9 +135,9 @@ Qué hace
   para que cada uno quede junto a su grabación y viaje con ella al
   ordenador y de vuelta.
 - Un teclado, o un pedal que mande teclas, funciona con las teclas de
-  py-slowdown (Espacio, Mayús+Espacio, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K, P, R, [ ], Ctrl+Mayús+N,
-  Ctrl+V para el enlace de YouTube copiado, Ctrl+Mayús+O…), y
-  el botón de los auriculares toca y pausa.
+  py-slowdown (Espacio, Mayús+Espacio, ←/→, ↑/↓, B, I, O, L, Ctrl+A, Z, K,
+  P, R, [ ], Ctrl+Mayús+N, Ctrl+V para el enlace de YouTube copiado,
+  Ctrl+Mayús+O…), y el botón de los auriculares toca y pausa.
 - Interfaz en inglés y en español, según el idioma del teléfono.
 - Sigue sonando con la pantalla apagada, o con otra aplicación delante, con
   una notificación y los mandos de la pantalla de bloqueo; el tono de
@@ -148,15 +151,15 @@ Qué hace
 - Oye una parte de la mezcla (menú > Oír, o la pestaña Sonido): un canal,
   los dos en uno, la mezcla sin su centro (donde suelen estar la voz y el
   solo), solo los graves o todo menos los graves.
-- Un ecualizador de cinco bandas, el de py-slowdown, en la pestaña Sonido
-  (o menú > Oír > Ecualizador): 60 Hz, 250 Hz, 1 kHz, 4 kHz y 12 kHz, cada
-  una de −12 a +12 dB, en perillas, con una curva de lo que hace, Encendido
+- Un ecualizador de cinco bandas, el de py-slowdown, en la pestaña Sonido (o
+  menú > Oír > Ecualizador): 60 Hz, 250 Hz, 1 kHz, 4 kHz y 12 kHz, cada una
+  de −12 a +12 dB, en perillas, con una curva de lo que hace, Encendido
   (para comparar), Plano y ajustes para la música (Más graves, Oír la línea
   del bajo, La voz y los solos adelante, Brillante, Cálido, Sin el siseo) o
-  propios, guardados con un nombre, renombrados y quitados. Cada archivo lo guarda en su `.slx`.
-  Menú > Deshacer los cambios del sonido (Ctrl+Mayús+N) devuelve de una vez
-  la velocidad, la altura, los canales, el filtro y el ecualizador de la
-  grabación; el volumen se queda.
+  propios, guardados con un nombre, renombrados y quitados. Cada archivo lo
+  guarda en su `.slx`. Menú > Deshacer los cambios del sonido (Ctrl+Mayús+N)
+  devuelve de una vez la velocidad, la altura, los canales, el filtro y el
+  ecualizador de la grabación; el volumen se queda.
 - Exporta la grabación, o la selección, como suena (menú > Exportar el
   audio): a la velocidad y la altura elegidas, y como se oye, si se pide
   (los canales, el filtro, el ecualizador y el volumen); en WAV o M4A (AAC).
@@ -247,7 +250,7 @@ compilación es `fdroid/io.github.nivaca.slowdown.yml`: compila la etiqueta
 las versiones nuevas por sus etiquetas.
 
 La compilación es reproducible: el motor se compila sin las rutas de la
-máquina que lo compila y sin «build id», para que F-Droid, al compilar la
+máquina que lo compila y sin “build id”, para que F-Droid, al compilar la
 misma etiqueta, obtenga el mismo APK salvo la firma, y pueda publicar el APK
 firmado de la versión. `tools/check_reproducible.py [VERSIÓN]` lo comprueba
 como lo haría F-Droid: clona la etiqueta en otra carpeta, la compila sin la
@@ -277,10 +280,11 @@ usarlo en un programa bajo la GPL 3:
 | [Material Icons](https://github.com/google/material-design-icons) (las formas de los botones), © Google | `Apache-2.0` |
 
 Los textos completos de estas licencias están en [`LICENSES/`](LICENSES), y
-en la aplicación misma (menú > Licencias). [docs/TERCEROS_es.md](docs/TERCEROS_es.md)
-dice para qué sirve cada uno, y lista las herramientas con que se compila la
-aplicación. El código de Rubber Band, minimp3, dr_flac y dr_wav está en
-[`third_party/`](third_party), tal como lo publican sus autores; de Rubber
-Band solo se compilan sus propios archivos, no el código de otros que trae.
+en la aplicación misma (menú > Licencias).
+[docs/TERCEROS_es.md](docs/TERCEROS_es.md) dice para qué sirve cada uno, y
+lista las herramientas con que se compila la aplicación. El código de Rubber
+Band, minimp3, dr_flac y dr_wav está en [`third_party/`](third_party), tal
+como lo publican sus autores; de Rubber Band solo se compilan sus propios
+archivos, no el código de otros que trae.
 
 Nicolas Vaughan, nicolasvaughan@proton.me

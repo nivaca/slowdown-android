@@ -127,19 +127,19 @@ green, with a band also in the ruler. The ruler has minor ticks, as there.
 
 Under the waveform come, as on the desktop, the buttons of the player (now
 with Stop, and with Repeat, which with no selection repeats the whole file,
-as in py-slowdown 1.3, and keeps it in the `.slx` as `<repeat
-whole="true"/>`), the time, and the knobs. The knob is a copy of that of
-py-slowdown: a short pointer at the edge of its face, the value in the
-middle, ticks around it, and an uneven scale around the value straight up
-(the speed: 25 to 100% on the left, 100 to 300% on the right). On the
+as in py-slowdown 1.3, and keeps it in the `.slx` as
+`<repeat whole="true"/>`), the time, and the knobs. The knob is a copy of
+that of py-slowdown: a short pointer at the edge of its face, the value in
+the middle, ticks around it, and an uneven scale around the value straight
+up (the speed: 25 to 100% on the left, 100 to 300% on the right). On the
 desktop the pointer follows the mouse; under a finger a small knob is
 hidden, so here it turns by dragging up or to the right, and a double tap
-takes it home. There are knobs for the speed (with 1× and the menu
-Speeds, since 1.8 a speedometer), the semitones and the cents (with ø), and the volume, with Boost,
-as in py-slowdown: the square of the knob's value, times the factor of
-Boost, and the knob in red where the sound passes the recording's. The
-factor, as in the desktop's Settings, is chosen in the menu (Volume boost:
-×1.2, 1.5, 1.8, the first one, 2, 2.5 or 3). The bookmarks
+takes it home. There are knobs for the speed (with 1× and the menu Speeds,
+since 1.8 a speedometer), the semitones and the cents (with ø), and the
+volume, with Boost, as in py-slowdown: the square of the knob's value, times
+the factor of Boost, and the knob in red where the sound passes the
+recording's. The factor, as in the desktop's Settings, is chosen in the menu
+(Volume boost: ×1.2, 1.5, 1.8, the first one, 2, 2.5 or 3). The bookmarks
 and the loops went into a panel like the desktop's dock: two tabs, a table
 with Time and Label, and the buttons Add, Remove and Export… (a text file
 like py-slowdown's).
@@ -310,14 +310,14 @@ instead of being left there as a draft.
 -----------------------------------
 
 The import of the files of Transcribe! (`.xsc`), which had come in stage 6,
-went out again. I decided to take Import .xsc off the menu of both
-programs. On the desktop the files of Transcribe! are still opened as
-before, with File > Open, the command line or a drop on the window, so
-only the menu item went. On the phone that item was the only way in,
-since the picker of Open shows only audio and video, so the import went
-with it: rather than leave a reader that nothing calls, I took out `Transcribe.kt`, its four tests and its texts. Loading a `.slx`
-with no recording open, which had been modelled on that import, keeps
-working as stage 7 left it.
+went out again. I decided to take Import .xsc off the menu of both programs.
+On the desktop the files of Transcribe! are still opened as before, with
+File > Open, the command line or a drop on the window, so only the menu item
+went. On the phone that item was the only way in, since the picker of Open
+shows only audio and video, so the import went with it: rather than leave a
+reader that nothing calls, I took out `Transcribe.kt`, its four tests and
+its texts. Loading a `.slx` with no recording open, which had been modelled
+on that import, keeps working as stage 7 left it.
 
 9. The notes of a passage
 -------------------------
@@ -395,11 +395,12 @@ phone sizes them again for the new width.
 I stopped using Codeberg for my programs. From version 1.9 the source and
 the releases of Slowdown are on GitHub alone, and the copy on Codeberg is no
 longer kept up to date. The release script lost its Codeberg steps, which
-made a second release there with `tea`, and the READMEs, the documents
-and the credits name GitHub only. My F-Droid repository did not move: it is
-still served from Codeberg's pages, at
-`https://nivaca.codeberg.page/fdroid/repo`, and each release still puts its
-APK there, so nothing changes for whoever added it to F-Droid.
+made a second release there with `tea`, and the READMEs, the documents and
+the credits name GitHub only. My F-Droid repository did not move: it was
+still served from Codeberg's pages, and each release went on putting its APK
+there. At the end of December 2026 it moved to GitHub Pages as well, to
+`https://nicolasvaughan.org/fdroid/repo`, with the same key; whoever had the
+old address has to add the new one.
 
 
 12. Open from YouTube
@@ -407,14 +408,13 @@ APK there, so nothing changes for whoever added it to F-Droid.
 
 After its version 2.1.2, py-slowdown learnt to open the audio of a YouTube
 video from its link: it runs yt-dlp, a program the user installs, and opens
-what it downloads. A phone
-has no yt-dlp, and I weighed three ways to have one. The extractor of
-NewPipe, a Java library, would have added about 3 MB, but it is another
-program than the desktop's, with its own failures. Handing the link to an
-app such as Seal, which carries yt-dlp, keeps Slowdown small, but then the
-file must be looked for and opened by hand. I chose to carry yt-dlp in the
-app, so that it behaves as on the desktop, though the APK grows from about
-2 MB to 21 MB.
+what it downloads. A phone has no yt-dlp, and I weighed three ways to have
+one. The extractor of NewPipe, a Java library, would have added about 3 MB,
+but it is another program than the desktop's, with its own failures. Handing
+the link to an app such as Seal, which carries yt-dlp, keeps Slowdown small,
+but then the file must be looked for and opened by hand. I chose to carry
+yt-dlp in the app, so that it behaves as on the desktop, though the APK
+grows from about 2 MB to 21 MB.
 
 yt-dlp needs Python, and since late 2025 YouTube also asks it to solve a
 challenge in JavaScript. youtubedl-android, the library on which Seal is
@@ -584,48 +584,46 @@ unknown preset or an empty name change nothing.
 Testing
 -------
 
-There are 91 tests. Nine are programs in C++ that test the
-engine compiled for the computer, run by CTest: the audio in memory (its
-chunks, reading across them, the peaks of the waveform), the renderer (the
-copy bit for bit at 1×; the length and the pitch of the stretched sound at
-three speeds and in the three qualities; a semitone up; the loop without a
-gap; a seek with its ramp; the waiting while it decodes; the count-in),
-the player with an output of test (pause, seek, the end, a slower speed,
-the loop, the count-in, the sleeping of the output) and the decoders (one
-second of A 440 in MP3, FLAC and WAV, in Opus in WebM and Ogg, and in AAC
-in an MP4 with its edit list and in the fragmented MP4 of DASH, its length,
-to the sample as FFmpeg gives it, and its pitch; a file cut in half; and a
-5.1 WAV mixed down to stereo), the ways of hearing (the kernels of the filters,
-the channels, the bass with and without, and that block after block gives
-the same as the whole filter at once), and the export (a valid WAV, the
-same samples at 1×, twice as long at 0.5×, a selection, and the filter's
-delay made up, also with the equalizer), the equalizer (its curve,
-each band's gain, flat untouched, the blocks a convolution, a change
-without a click), and the notes, with the signals of py-slowdown's and
-py-tuner's tests (open strings, a weak or missing fundamental, the
-inharmonicity, noise and silence without pitch, the notes of a melody
-tracked with one thread and with four, a note to a hundredth of a cent, a
-chord, the tone without clicks, and the tone sounding while the player is
-paused). Fifty-four tests in Kotlin, run on the JVM, check the
-`.slx` (that one written by py-slowdown is read, that what is written is
-read back, the numbers written as Python writes them, the names of the
-files and how the right one is found, the whole file repeated), the
+There are 91 tests. Nine are programs in C++ that test the engine compiled
+for the computer, run by CTest: the audio in memory (its chunks, reading
+across them, the peaks of the waveform), the renderer (the copy bit for bit
+at 1×; the length and the pitch of the stretched sound at three speeds and
+in the three qualities; a semitone up; the loop without a gap; a seek with
+its ramp; the waiting while it decodes; the count-in), the player with an
+output of test (pause, seek, the end, a slower speed, the loop, the
+count-in, the sleeping of the output) and the decoders (one second of A 440
+in MP3, FLAC and WAV, in Opus in WebM and Ogg, and in AAC in an MP4 with its
+edit list and in the fragmented MP4 of DASH, its length, to the sample as
+FFmpeg gives it, and its pitch; a file cut in half; and a 5.1 WAV mixed down
+to stereo), the ways of hearing (the kernels of the filters, the channels,
+the bass with and without, and that block after block gives the same as the
+whole filter at once), and the export (a valid WAV, the same samples at 1×,
+twice as long at 0.5×, a selection, and the filter's delay made up, also
+with the equalizer), the equalizer (its curve, each band's gain, flat
+untouched, the blocks a convolution, a change without a click), and the
+notes, with the signals of py-slowdown's and py-tuner's tests (open strings,
+a weak or missing fundamental, the inharmonicity, noise and silence without
+pitch, the notes of a melody tracked with one thread and with four, a note
+to a hundredth of a cent, a chord, the tone without clicks, and the tone
+sounding while the player is paused). Fifty-four tests in Kotlin, run on the
+JVM, check the `.slx` (that one written by py-slowdown is read, that what is
+written is read back, the numbers written as Python writes them, the names
+of the files and how the right one is found, the whole file repeated), the
 bookmarks exported as text, the format of the times and of the boost
 factors, that the licences in the app, in `LICENSES/` and in the documents
 agree, how their texts are fitted to the screen, the `.slx` in any folder,
-the rules of the count-in and its bars and beats, the equalizer's curve,
-its presets (renamed too) and its place in the `.slx`, the
-recent recordings (as many as chosen), where a pause goes back to, the names and cents of the
-notes, the `<pitch>` of the `.slx`, compared with one written by
-py-slowdown 2.0, and Open from YouTube with the cases of py-slowdown's
-tests (the links of a video, of YouTube Music, of a list and with what
-YouTube adds, the arguments of yt-dlp, its lines of progress and of audio,
-the names of what it downloads, its versions, when updating it may help,
-the fast first try, the phases read from its lines and a bar that never
-goes back)
-and the symbolic links of a zip. Twenty-eight tests in Python
-check the tools of the release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the three kinds at once, each
-test in a process of its own.
+the rules of the count-in and its bars and beats, the equalizer's curve, its
+presets (renamed too) and its place in the `.slx`, the recent recordings (as
+many as chosen), where a pause goes back to, the names and cents of the
+notes, the `<pitch>` of the `.slx`, compared with one written by py-slowdown
+2.0, and Open from YouTube with the cases of py-slowdown's tests (the links
+of a video, of YouTube Music, of a list and with what YouTube adds, the
+arguments of yt-dlp, its lines of progress and of audio, the names of what
+it downloads, its versions, when updating it may help, the fast first try,
+the phases read from its lines and a bar that never goes back) and the
+symbolic links of a zip. Twenty-eight tests in Python check the tools of the
+release (`tools/zenodo.py`, its publishing too). `tools/test.sh` runs the
+three kinds at once, each test in a process of its own.
 
 The tests of the engine were also compiled for the phone and run there,
 and two small programs measured on it the speed of Rubber Band and of the

@@ -586,7 +586,7 @@ class WaveformView(context: Context, attrs: AttributeSet? = null) : View(context
         canvas.clipRect(0f, heading, w.toFloat(), h)
         val picture = 96 * density
         val name = TextPaint(Paint.ANTI_ALIAS_FLAG)
-        name.textSize = 14 * density  // (no dentro de apply: TextPaint tiene su propio «density»)
+        name.textSize = 14 * density  // (no dentro de apply: TextPaint tiene su propio “density”)
         for ((i, entry) in recents.withIndex()) {
             val (recent, here) = entry
             val top = heading + i * row - recentScroll

@@ -4,7 +4,7 @@
 // Es el motor de py-slowdown (engine.py), pasado a C++. Renderer produce el
 // audio de salida por bloques, a partir de un Audio, de una velocidad y de un
 // cambio de altura en semitonos. A velocidad 1 y sin cambio de altura copia las
-// muestras tal cual (bit a bit); si no, las pasa por el motor R3 («finer») de
+// muestras tal cual (bit a bit); si no, las pasa por el motor R3 (“finer”) de
 // Rubber Band, en modo de tiempo real.
 //
 // Player lo lleva a la salida de sonido: un hilo productor llena una cola corta

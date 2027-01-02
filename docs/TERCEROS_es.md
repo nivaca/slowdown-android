@@ -11,21 +11,20 @@ tal como las declara cada proyecto. Los textos completos están en
 [`LICENSES/`](../LICENSES), y dentro de la aplicación (menú > Licencias).
 
 Todas estas licencias permiten usarlo en un programa bajo la GPL 3. La
-biblioteca Rubber Band está bajo la GPL 2 «o (a su elección) cualquier
-versión posterior», y por eso se usa aquí bajo la GPL 3. El software bajo
-la Licencia Apache 2.0 puede combinarse con un programa bajo la GPL 3 (no
-con uno solo bajo la GPL 2). minimp3 está dedicado al dominio público
-(CC0), y dr_flac y dr_wav pueden tomarse bajo cualquiera de sus dos
-licencias (Unlicense o MIT sin atribución). libopus está bajo la licencia
-BSD de tres cláusulas. FAAD2, como Rubber Band, está bajo la GPL 2 o
-cualquier versión posterior, y se usa bajo la GPL 3; el aviso de derechos
-que pide su licencia dice: «Code from FAAD2 is copyright (c) Nero AG,
-www.nero.com». Lo que lleva Abrir de YouTube
-(más abajo) añade la licencia de la Python Software Foundation, la Licencia
-Pública de Mozilla 2.0 (la de los certificados) y dos compilaciones tomadas
-de youtubedl-android, que está bajo la GPL 3 sola: por eso el APK entero
-queda bajo la GPL 3, mientras que el código propio de Slowdown sigue bajo
-la GPL 3 o posterior.
+biblioteca Rubber Band está bajo la GPL 2 “o (a su elección) cualquier
+versión posterior”, y por eso se usa aquí bajo la GPL 3. El software bajo la
+Licencia Apache 2.0 puede combinarse con un programa bajo la GPL 3 (no con
+uno solo bajo la GPL 2). minimp3 está dedicado al dominio público (CC0), y
+dr_flac y dr_wav pueden tomarse bajo cualquiera de sus dos licencias
+(Unlicense o MIT sin atribución). libopus está bajo la licencia BSD de tres
+cláusulas. FAAD2, como Rubber Band, está bajo la GPL 2 o cualquier versión
+posterior, y se usa bajo la GPL 3; el aviso de derechos que pide su licencia
+dice: “Code from FAAD2 is copyright (c) Nero AG, www.nero.com”. Lo que lleva
+Abrir de YouTube (más abajo) añade la licencia de la Python Software
+Foundation, la Licencia Pública de Mozilla 2.0 (la de los certificados) y
+dos compilaciones tomadas de youtubedl-android, que está bajo la GPL 3 sola:
+por eso el APK entero queda bajo la GPL 3, mientras que el código propio de
+Slowdown sigue bajo la GPL 3 o posterior.
 
 
 Lo que lleva el APK
@@ -46,24 +45,24 @@ Lo que lleva el APK
 
 El código de Rubber Band, minimp3, dr_flac y dr_wav está en
 [`third_party/`](../third_party), cada uno con su licencia, tal como lo
-publican sus autores. De libopus (la versión `opus-1.6.1.tar.gz`,
-comprobada con el SHA-256 que publica Xiph.Org) se guarda solo lo que
-decodifica, sin cambios: `celt/`, `silk/` con su código en coma flotante,
-`src/` e `include/`, con su licencia y sus listas de fuentes; no sus redes
-neuronales (`dnn/`, 23 MB, apagadas también en su compilación por
-omisión), sus pruebas ni sus programas de demostración. De FAAD2 (la
-etiqueta `2.11.4`) se guarda solo la biblioteca (`libfaad/` e
-`include/neaacdec.h`), sin cambios, con su licencia; no su programa
-`faad`. Los dos se compilan con `app/src/main/cpp/codecs.cmake`, con las
-definiciones de sus propios archivos de compilación. Los lectores de los
-contenedores que los rodean (WebM y Matroska, Ogg, MP4 también fragmentado
-como lo manda DASH) son código propio de Slowdown, escrito a partir de las
-especificaciones de los formatos. De Rubber Band solo se compilan sus propios archivos:
-su compilación de un solo archivo (`single/RubberBandSingle.cpp`, con su FFT
-y su remuestreador propios); nada del código que trae de otros (`src/ext/`:
+publican sus autores. De libopus (la versión `opus-1.6.1.tar.gz`, comprobada
+con el SHA-256 que publica Xiph.Org) se guarda solo lo que decodifica, sin
+cambios: `celt/`, `silk/` con su código en coma flotante, `src/` e
+`include/`, con su licencia y sus listas de fuentes; no sus redes neuronales
+(`dnn/`, 23 MB, apagadas también en su compilación por omisión), sus pruebas
+ni sus programas de demostración. De FAAD2 (la etiqueta `2.11.4`) se guarda
+solo la biblioteca (`libfaad/` e `include/neaacdec.h`), sin cambios, con su
+licencia; no su programa `faad`. Los dos se compilan con
+`app/src/main/cpp/codecs.cmake`, con las definiciones de sus propios
+archivos de compilación. Los lectores de los contenedores que los rodean
+(WebM y Matroska, Ogg, MP4 también fragmentado como lo manda DASH) son
+código propio de Slowdown, escrito a partir de las especificaciones de los
+formatos. De Rubber Band solo se compilan sus propios archivos: su
+compilación de un solo archivo (`single/RubberBandSingle.cpp`, con su FFT y
+su remuestreador propios); nada del código que trae de otros (`src/ext/`:
 KissFFT, el remuestreador de Speex, getopt…) entra en la aplicación. Los 62
-archivos que se compilan llevan todos el mismo aviso, de Particular
-Programs Ltd. bajo la GPL 2 o posterior.
+archivos que se compilan llevan todos el mismo aviso, de Particular Programs
+Ltd. bajo la GPL 2 o posterior.
 
 El icono de la aplicación es el de py-slowdown, de Nicolas Vaughan
 (GPL-3.0-or-later).

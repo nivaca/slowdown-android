@@ -257,7 +257,7 @@ Kind sniff(File& file) {
     size_t n = file.read(head, sizeof head);
     file.seek(0);
     if (n >= 4 && std::memcmp(head, "fLaC", 4) == 0) return Kind::FLAC;
-    // WebM y Matroska (la cabecera EBML), Ogg y MP4 (su primera caja, «ftyp»)
+    // WebM y Matroska (la cabecera EBML), Ogg y MP4 (su primera caja, “ftyp”)
     if (n >= 4 && head[0] == 0x1A && head[1] == 0x45 && head[2] == 0xDF && head[3] == 0xA3) return Kind::WEBM;
     if (n >= 4 && std::memcmp(head, "OggS", 4) == 0) return Kind::OGG;
     if (n >= 8 && std::memcmp(head + 4, "ftyp", 4) == 0) return Kind::MP4;

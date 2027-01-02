@@ -92,7 +92,7 @@ class YtDlp(context: Context) {
         if (!unpacked.isDirectory || unpackedStamp.takeIf { it.isFile }?.readText() != programStamp()) {
             unpackedStamp.delete()
             unpacked.deleteRecursively()
-            // Python's zipfile reads it (the zip has the line «#!…python3» in front); it keeps nothing outside
+            // Python's zipfile reads it (the zip has the line “#!…python3” in front); it keeps nothing outside
             val part = File(home, "yt-dlp.d.part")
             part.deleteRecursively()
             val p = builder(listOf("-c", "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])",
@@ -288,7 +288,7 @@ class YtDlp(context: Context) {
             // (la colección de todos los archivos ve lo guardado en cualquiera de las otras)
             context.contentResolver.query(files(),
                 arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
-                // «_» es comodín de LIKE, y las identidades lo tienen: el nombre se mira después
+                // “_” es comodín de LIKE, y las identidades lo tienen: el nombre se mira después
                 "${MediaStore.MediaColumns.RELATIVE_PATH} IN (?, ?) AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
                 arrayOf(FOLDER, DOWNLOADS, "%[$id]%"), null)?.use { c ->
                 while (c.moveToNext()) {
